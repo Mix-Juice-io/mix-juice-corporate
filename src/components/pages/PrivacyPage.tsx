@@ -52,7 +52,12 @@ export default function PrivacyPage() {
     <div className={styles.page}>
       <PageHero
         label="PRIVACY"
-        title="プライバシーポリシー"
+        title={
+          <>
+            <span className="phrase">プライバシー</span>
+            <span className="phrase">ポリシー</span>
+          </>
+        }
         description="Mix-Juiceのウェブサイト（mix-juice.io）での、個人情報と閲覧の情報の取り扱いについて定めるものです。"
       />
 

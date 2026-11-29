@@ -301,7 +301,8 @@ export default function HomePage({ guide }: Props) {
                 </div>
                 <div>
                   <h3 className={styles.serviceCategoryTitle}>
-                    Shopifyカスタムアプリ開発
+                    <span className="phrase">Shopify</span>
+                    <span className="phrase">カスタムアプリ開発</span>
                   </h3>
                 </div>
               </div>
