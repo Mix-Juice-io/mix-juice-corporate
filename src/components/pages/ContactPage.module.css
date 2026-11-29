@@ -1,5 +1,5 @@
 .page {
-  padding-top: 72px;
+  padding-top: var(--header-height);
 }
 
 .formSection {
@@ -10,9 +10,9 @@
   max-width: 760px;
   margin: 0 auto;
   padding: 40px;
-  background: rgba(255, 255, 255, 0.64);
+  background: var(--surface-card);
   border: 1px solid rgba(255, 255, 255, 0.7);
-  box-shadow: 0 18px 40px rgba(24, 33, 51, 0.06);
+  box-shadow: var(--shadow-card);
 }
 
 .formIntro {
@@ -66,8 +66,8 @@
   width: 100%;
   padding: 14px 18px;
   /* 3:1 against white so the field boundary is visible (WCAG 1.4.11). */
-  border: 1px solid #8a8f98;
-  border-radius: 12px;
+  border: 1px solid var(--color-field-border);
+  border-radius: var(--radius-md);
   font-family: var(--font-jp);
   font-size: 1rem;
   color: var(--color-text);
@@ -84,7 +84,7 @@
    high-contrast mode and on fields in the error state. */
 .input:focus-visible,
 .textarea:focus-visible {
-  outline: 2px solid var(--color-accent-text);
+  outline: var(--focus-ring);
   outline-offset: 2px;
 }
 
@@ -143,18 +143,18 @@
 
 .input[aria-invalid='true'],
 .textarea[aria-invalid='true'] {
-  border-color: #b3261e;
+  border-color: var(--color-error);
 }
 
 .input[aria-invalid='true']:focus-visible,
 .textarea[aria-invalid='true']:focus-visible {
-  outline-color: #b3261e;
+  outline-color: var(--color-error);
 }
 
 .fieldError {
   font-size: 0.86rem;
   line-height: 1.6;
-  color: #b3261e;
+  color: var(--color-error);
 }
 
 .privacyNote {
@@ -185,9 +185,9 @@
 
 .formError {
   padding: 12px 16px;
-  border-radius: 12px;
+  border-radius: var(--radius-md);
   background: #fdecea;
-  color: #8c1d18;
+  color: var(--color-error-strong);
   font-size: 0.92rem;
   line-height: 1.7;
 }
@@ -199,7 +199,7 @@
 }
 
 .formError:focus {
-  outline: 2px solid #8c1d18;
+  outline: 2px solid var(--color-error-strong);
   outline-offset: 2px;
 }
 
@@ -266,7 +266,7 @@
 .guide {
   margin-top: 20px;
   padding: 18px 22px;
-  border-radius: 12px;
+  border-radius: var(--radius-md);
   background: var(--color-bg-alt);
 }
 

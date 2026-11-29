@@ -23,6 +23,9 @@
 //   (i) Each scrolling table wrapper (.art-table-wrap) is a named, focusable
 //       region so keyboard users can scroll it, and no <th> is empty
 //       (axe: scrollable-region-focusable, empty-table-header).
+//   (j) No element has the class "undefined", which is what a CSS module
+//       reference without a matching rule renders inside a template string.
+//       Islands are checked as server-rendered only.
 
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs'
 import { extname, join, relative, sep } from 'node:path'
@@ -219,6 +222,13 @@ for (const file of files) {
   }
   if (/<th\b[^>]*>\s*<\/th>/.test(html)) {
     report(file, 'empty <th>; give it text or make it a <td>')
+  }
+
+  // (j) no class name "undefined" (a CSS module class with no rule)
+  for (const { name, attrs } of tags) {
+    if ((attrs.class ?? '').split(/\s+/).includes('undefined')) {
+      report(file, `<${name}> has class "undefined"; the CSS rule is missing`)
+    }
   }
 }
 

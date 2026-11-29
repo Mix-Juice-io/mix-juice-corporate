@@ -40,7 +40,7 @@
 .previewScroll {
   overflow-x: auto;
   padding: 12px;
-  border-radius: 10px;
+  border-radius: var(--radius-sm);
   background: var(--color-bg-alt);
 }
 
@@ -48,7 +48,7 @@
 .labelArea {
   box-sizing: border-box;
   margin: 0 auto;
-  outline: 1px dashed #8a8f98;
+  outline: 1px dashed var(--color-field-border);
   background: #fff;
 }
 
@@ -57,7 +57,7 @@
   padding-left: 1.2em;
   font-size: 0.9rem;
   font-weight: 600;
-  color: #b42318;
+  color: var(--color-error);
 }
 
 .fitOk,
@@ -73,12 +73,12 @@
 }
 
 .fitError {
-  color: #b42318;
+  color: var(--color-error);
 }
 
 .fitOk:focus-visible,
 .fitError:focus-visible {
-  outline: 2px solid var(--color-accent-text);
+  outline: var(--focus-ring);
   outline-offset: 2px;
 }
 
@@ -113,7 +113,7 @@
 }
 
 .linkButton:focus-visible {
-  outline: 2px solid var(--color-accent-text);
+  outline: var(--focus-ring);
   outline-offset: 2px;
 }
 

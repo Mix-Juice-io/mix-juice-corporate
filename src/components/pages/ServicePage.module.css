@@ -1,5 +1,5 @@
 .page {
-  padding-top: 72px;
+  padding-top: var(--header-height);
 }
 
 .serviceSection {
@@ -8,9 +8,9 @@
 
 .serviceBlock {
   padding: 34px 30px 30px;
-  background: rgba(255, 255, 255, 0.64);
+  background: var(--surface-card);
   border: 1px solid rgba(255, 255, 255, 0.7);
-  box-shadow: 0 18px 40px rgba(24, 33, 51, 0.06);
+  box-shadow: var(--shadow-card);
 }
 
 .serviceBlock + .serviceBlock {
@@ -27,7 +27,7 @@
 .serviceIconLarge {
   width: 52px;
   height: 52px;
-  border-radius: 14px;
+  border-radius: var(--radius-lg);
   background: rgba(255, 179, 138, 0.12);
   display: flex;
   align-items: center;

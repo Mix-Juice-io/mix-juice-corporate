@@ -453,7 +453,7 @@ export default function FLabelPage() {
                 よくある質問
               </h2>
               <div className={styles.faqList}>
-                <div className={styles.faqItem}>
+                <div>
                   <h3 className={styles.itemTitle}>
                     いま商品説明欄に書いている食品表示はどうなりますか？
                   </h3>
@@ -461,7 +461,7 @@ export default function FLabelPage() {
                     Fラベルは商品説明欄を書き換えません。Fラベルの表示に切り替えたら、二重にならないよう、商品説明欄の食品表示を削除してください。
                   </p>
                 </div>
-                <div className={styles.faqItem}>
+                <div>
                   <h3 className={styles.itemTitle}>CSVで登録できますか？</h3>
                   <p className={styles.itemDesc}>
                     原材料と、商品ごとの食品表示を、それぞれCSVで登録できます。文字コードはUTF-8で、Excelで作る場合は「CSV
@@ -469,7 +469,7 @@ export default function FLabelPage() {
                     wheat など）で書きます。CSVへの書き出しはできません。
                   </p>
                 </div>
-                <div className={styles.faqItem}>
+                <div>
                   <h3 className={styles.itemTitle}>どのテーマで使えますか？</h3>
                   <p className={styles.itemDesc}>
                     テーマエディタで、商品ページにアプリのブロックを追加できるテーマ（Online
@@ -477,7 +477,7 @@ export default function FLabelPage() {
                     に対応したテーマ）で使えます。対応していない古いテーマでは表示できません。
                   </p>
                 </div>
-                <div className={styles.faqItem}>
+                <div>
                   <h3 className={styles.itemTitle}>
                     食品表示のデータはどこに保存されますか？
                   </h3>
@@ -492,7 +492,7 @@ export default function FLabelPage() {
                     をご覧ください。
                   </p>
                 </div>
-                <div className={styles.faqItem}>
+                <div>
                   <h3 className={styles.itemTitle}>
                     やめたいときはどうすればいいですか？
                   </h3>
@@ -500,7 +500,7 @@ export default function FLabelPage() {
                     Shopifyの管理画面からアプリを削除すると、料金の請求も止まります。削除すると、商品ページの食品表示は表示されなくなります。
                   </p>
                 </div>
-                <div className={styles.faqItem}>
+                <div>
                   <h3 className={styles.itemTitle}>
                     問い合わせはどこにすればいいですか？
                   </h3>

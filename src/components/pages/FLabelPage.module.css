@@ -1,5 +1,5 @@
 .page {
-  padding-top: 72px;
+  padding-top: var(--header-height);
 }
 
 .contentSection {
@@ -7,9 +7,9 @@
 }
 
 .mainCard {
-  background: rgba(255, 255, 255, 0.64);
+  background: var(--surface-card);
   border: 1px solid rgba(255, 255, 255, 0.7);
-  box-shadow: 0 18px 40px rgba(24, 33, 51, 0.06);
+  box-shadow: var(--shadow-card);
   max-width: 980px;
   margin: 0 auto;
   padding: 34px 30px 30px;
@@ -199,7 +199,7 @@
 .defItem {
   padding: 14px 16px;
   border: 1px solid rgba(109, 103, 95, 0.16);
-  border-radius: 12px;
+  border-radius: var(--radius-md);
   background: rgba(255, 255, 255, 0.55);
 }
 
@@ -229,7 +229,7 @@
   height: auto;
   background: var(--color-white);
   border: 1px solid var(--color-border);
-  border-radius: 12px;
+  border-radius: var(--radius-md);
 }
 
 .shot figcaption {
@@ -292,7 +292,7 @@
 .priceCard {
   padding: 18px 20px;
   border: 1px solid rgba(255, 148, 90, 0.35);
-  border-radius: 14px;
+  border-radius: var(--radius-lg);
   background: rgba(255, 179, 138, 0.1);
   margin-bottom: 16px;
 }
@@ -384,7 +384,7 @@
   gap: 6px;
   padding: 16px;
   border: 1px solid rgba(109, 103, 95, 0.16);
-  border-radius: 12px;
+  border-radius: var(--radius-md);
   background: rgba(255, 255, 255, 0.55);
 }
 
@@ -438,7 +438,7 @@
     grid-row: 1 / span 2;
     width: 60px;
     height: 60px;
-    border-radius: 14px;
+    border-radius: var(--radius-lg);
   }
 
   .productBody > .productBadge {

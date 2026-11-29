@@ -3,7 +3,7 @@
    from src/index.css so the blog matches the existing site tone. */
 
 .art-page {
-  padding-top: 72px;
+  padding-top: var(--header-height);
 }
 
 .art-hero {
@@ -95,10 +95,10 @@
   display: flex;
   flex-direction: column;
   padding: 28px 26px;
-  background: rgba(255, 255, 255, 0.64);
+  background: var(--surface-card);
   border: 1px solid rgba(255, 255, 255, 0.7);
-  box-shadow: 0 18px 40px rgba(24, 33, 51, 0.06);
-  border-radius: 24px;
+  box-shadow: var(--shadow-card);
+  border-radius: var(--radius-xl);
   transition:
     transform 0.4s cubic-bezier(0.16, 1, 0.3, 1),
     box-shadow 0.4s ease;
@@ -149,20 +149,6 @@
   color: var(--color-accent-text);
 }
 
-.art-featured {
-  max-width: 1000px;
-  margin: 0 auto 40px;
-  border-color: var(--color-primary-light);
-}
-
-.art-featured-label {
-  font-size: 0.8rem;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  color: var(--color-accent-text);
-  margin-bottom: 10px;
-}
-
 /* ---- Article index: jump links, tools band, topics, newest ---- */
 .art-jump {
   display: flex;
@@ -173,7 +159,7 @@
 
 .art-jump-link {
   padding: 7px 16px;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: rgba(255, 255, 255, 0.8);
   border: 1px solid var(--color-primary-light);
   font-size: 0.85rem;
@@ -189,6 +175,11 @@
 .art-index {
   display: grid;
   gap: 56px;
+}
+
+/* Two classes, so it beats .container (src/index.css) whichever stylesheet
+   loads first. */
+.container.art-index {
   max-width: 1000px;
 }
 
@@ -197,8 +188,8 @@
   gap: 16px;
   padding: 24px;
   background: var(--color-white);
-  border-radius: 24px;
-  box-shadow: 0 18px 40px rgba(24, 33, 51, 0.06);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-card);
 }
 
 .art-tools-head {
@@ -480,10 +471,10 @@ a.art-detail-cat:hover {
   max-width: 760px;
   margin: 0 auto;
   padding: 40px 32px;
-  background: rgba(255, 255, 255, 0.64);
+  background: var(--surface-card);
   border: 1px solid rgba(255, 255, 255, 0.7);
-  box-shadow: 0 18px 40px rgba(24, 33, 51, 0.06);
-  border-radius: 24px;
+  box-shadow: var(--shadow-card);
+  border-radius: var(--radius-xl);
   font-size: 1rem;
   line-height: 1.9;
   color: var(--color-text);
@@ -549,7 +540,7 @@ a.art-detail-cat:hover {
   display: block;
   margin: 0;
   border: 1px solid var(--color-border);
-  border-radius: 12px;
+  border-radius: var(--radius-md);
 }
 
 .art-body figcaption {
@@ -576,7 +567,7 @@ a.art-detail-cat:hover {
   background: #1a1a2e;
   color: #f1f2f3;
   padding: 16px 18px;
-  border-radius: 12px;
+  border-radius: var(--radius-md);
   overflow-x: auto;
   /* Code blocks in articles hold label text (原材料名 lines), not code, so
      wrap them instead of making phone readers scroll sideways. */
@@ -594,7 +585,7 @@ a.art-detail-cat:hover {
   margin: 0 0 28px;
   padding: 18px 22px;
   background: var(--color-bg-alt);
-  border-radius: 14px;
+  border-radius: var(--radius-lg);
 }
 
 .art-toc-title {
@@ -635,7 +626,7 @@ a.art-detail-cat:hover {
 }
 
 .art-table-wrap:focus-visible {
-  outline: 2px solid var(--color-accent-text);
+  outline: var(--focus-ring);
   outline-offset: 2px;
 }
 
@@ -728,10 +719,10 @@ a.art-detail-cat:hover {
   max-width: 760px;
   margin: 32px auto 0;
   padding: 28px 32px;
-  background: rgba(255, 255, 255, 0.64);
+  background: var(--surface-card);
   border: 1px solid var(--color-primary-light);
-  box-shadow: 0 18px 40px rgba(24, 33, 51, 0.06);
-  border-radius: 24px;
+  box-shadow: var(--shadow-card);
+  border-radius: var(--radius-xl);
 }
 
 .art-flabel-icon {
@@ -799,7 +790,7 @@ a.art-detail-cat:hover {
   min-width: 56px;
   height: 38px;
   padding: 0 14px;
-  border-radius: 10px;
+  border-radius: var(--radius-sm);
   border: 1px solid var(--color-border);
   background: var(--color-white);
   font-size: 0.85rem;
@@ -841,7 +832,7 @@ a.art-detail-cat:hover {
   display: flex;
   flex-direction: column;
   padding: 20px;
-  background: rgba(255, 255, 255, 0.64);
+  background: var(--surface-card);
   border: 1px solid rgba(255, 255, 255, 0.7);
   box-shadow: 0 12px 30px rgba(24, 33, 51, 0.05);
   border-radius: 18px;
