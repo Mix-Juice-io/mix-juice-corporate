@@ -34,6 +34,7 @@ import {
 } from '../../lib/expiry-record/rules'
 import { SOURCES, type SourceId } from '../../lib/expiry-record/sources'
 import { trackEvent } from '../../lib/analytics'
+import { useSettled } from './useSettled'
 // Shares the other tools' look: cards, questions, and choices from the
 // nutrition check, text fields from the recipe input.
 import base from './NutritionCheck.module.css'
@@ -571,6 +572,13 @@ export default function ExpiryRecord() {
   const asking = draft.exemption === 'none'
   const tested = testedPeriod(draft.tests)
   const unit = UNIT_LABELS[draft.unit]
+  // Live region under the test cards: settled, so it is read once after
+  // typing stops rather than on every keystroke.
+  const testedStatus = useSettled(
+    tested !== null
+      ? `試験で確かめた期間：${tested}${unit}`
+      : '試験の結果を入れると、確かめた期間をここに表示します。',
+  )
 
   return (
     <div className={base.tool}>
@@ -738,9 +746,7 @@ export default function ExpiryRecord() {
               problems={problems}
             />
             <p className={styles.status} aria-live="polite">
-              {tested !== null
-                ? `試験で確かめた期間：${tested}${unit}`
-                : '試験の結果を入れると、確かめた期間をここに表示します。'}
+              {testedStatus}
             </p>
           </Question>
         )}
@@ -833,11 +839,11 @@ export default function ExpiryRecord() {
           >
             記録票を作る
           </button>
-          {stale && (
-            <p className={base.staleNote} role="status">
-              入力を変更しました。「記録票を作る」を押すと、結果を更新します。
-            </p>
-          )}
+          {/* Always in the page, so the note is read when it appears. */}
+          <p className={base.staleNote} role="status">
+            {stale &&
+              '入力を変更しました。「記録票を作る」を押すと、結果を更新します。'}
+          </p>
         </div>
       </form>
 

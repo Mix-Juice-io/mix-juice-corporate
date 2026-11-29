@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { Fragment, useEffect, useRef, useState, type ReactNode } from 'react'
 import {
   CircleAlert,
   CircleCheck,
@@ -37,6 +37,7 @@ import { SOURCES, type SourceId } from '../../lib/origin-check/sources'
 import { currentTargets, type Ingredient } from '../../lib/recipe/recipe'
 import { trackEvent } from '../../lib/analytics'
 import RecipeInput, { blankRow, KIND_LABELS } from './RecipeInput'
+import { useSettled } from './useSettled'
 // The form and result share the nutrition check's look, so both tools read
 // as one set; OriginCheck.module.css holds only what this tool adds.
 import base from './NutritionCheck.module.css'
@@ -715,6 +716,13 @@ export default function OriginCheck() {
 
   const showRecipe = needsRecipe(draft)
   const targets = showRecipe ? currentTargets(draft.rows) : []
+  // Live region under the recipe: settled, so it is read once after typing
+  // stops rather than on every keystroke.
+  const targetStatus = useSettled(
+    targets.length > 0
+      ? `重量1位：${targets.map((t) => t.name).join('、')}${targets.length > 1 ? '（同じ重さのため、すべてが対象です）' : ''}`
+      : '原材料・重量・種類を入れると、重量1位の原材料をここに表示します。',
+  )
 
   const handleSubmit = (e: React.SubmitEvent<HTMLFormElement>) => {
     e.preventDefault()
@@ -890,9 +898,7 @@ export default function OriginCheck() {
               invalid={invalid}
             />
             <p className={styles.status} aria-live="polite">
-              {targets.length > 0
-                ? `重量1位：${targets.map((t) => t.name).join('、')}${targets.length > 1 ? '（同じ重さのため、すべてが対象です）' : ''}`
-                : '原材料・重量・種類を入れると、重量1位の原材料をここに表示します。'}
+              {targetStatus}
             </p>
           </Question>
         )}
@@ -923,11 +929,11 @@ export default function OriginCheck() {
           >
             結果を見る
           </button>
-          {stale && (
-            <p className={base.staleNote} role="status">
-              入力を変更しました。「結果を見る」を押すと、結果を更新します。
-            </p>
-          )}
+          {/* Always in the page, so the note is read when it appears. */}
+          <p className={base.staleNote} role="status">
+            {stale &&
+              '入力を変更しました。「結果を見る」を押すと、結果を更新します。'}
+          </p>
         </div>
       </form>
 
@@ -1120,7 +1126,7 @@ function Result({
             </>
           )}
           {answers.targets.map((t) => (
-            <div key={t.ingredient.name}>
+            <Fragment key={t.ingredient.name}>
               <dt>「{t.ingredient.name}」の産地</dt>
               <dd>
                 {t.origins
@@ -1134,7 +1140,7 @@ function Result({
                 {t.basis && `／${labelOf(BASIS_OPTIONS, t.basis)}`}
                 {t.basis && t.period && `（${t.period}）`}
               </dd>
-            </div>
+            </Fragment>
           ))}
         </dl>
       </div>
