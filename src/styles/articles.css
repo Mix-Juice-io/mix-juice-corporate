@@ -887,3 +887,19 @@ a.art-detail-cat:hover {
     grid-template-columns: 1fr;
   }
 }
+
+/* Tool pages on phones: bring the first input closer to the first screen
+   (#266). The decorative "FREE TOOL" label goes; the title and lead stay. */
+@media (max-width: 600px) {
+  .tool-hero {
+    padding: 24px 0 24px;
+  }
+
+  .tool-hero .art-label {
+    display: none;
+  }
+
+  .tool-hero .art-title {
+    font-size: 1.6rem;
+  }
+}
