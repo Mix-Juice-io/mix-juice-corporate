@@ -116,7 +116,8 @@ export default function ServicePage() {
                   運用に合わせて設計する個別開発
                 </p>
                 <h2 className={styles.serviceTitle}>
-                  Shopifyカスタムアプリ開発
+                  <span className="phrase">Shopify</span>
+                  <span className="phrase">カスタムアプリ開発</span>
                 </h2>
               </div>
             </div>

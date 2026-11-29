@@ -11,7 +11,13 @@ export default function FLabelPrivacyPage() {
     <div className={styles.page}>
       <PageHero
         label="PRIVACY"
-        title="Fラベル プライバシーポリシー"
+        title={
+          <>
+            <span className="phrase">Fラベル</span>{' '}
+            <span className="phrase">プライバシー</span>
+            <span className="phrase">ポリシー</span>
+          </>
+        }
         description="本アプリにおける個人情報の取り扱いについて定めるものです。"
       />
 

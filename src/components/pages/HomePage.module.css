@@ -157,8 +157,8 @@
   width: 220px;
   height: 220px;
   object-fit: cover;
-  object-position: 55% 25%;
-  object-view-box: inset(15% 10% 15% 10%);
+  /* No object-view-box: Chromium-only, so Safari showed a different crop. */
+  object-position: 55% 30%;
   border-radius: 35% 65% 60% 40% / 65% 35% 55% 45%;
   bottom: -50px;
   right: -50px;
@@ -177,7 +177,8 @@
   object-position: center 40%;
   border-radius: 38% 62% 55% 45% / 60% 40% 65% 35%;
   top: -40px;
-  left: -65px;
+  /* -65px reached into the title column (#269). */
+  left: -40px;
   overflow: hidden;
   z-index: 4;
   box-shadow: 0 12px 32px rgba(0, 0, 0, 0.12);
@@ -436,6 +437,9 @@
   font-size: 1.12rem;
   letter-spacing: 0.18em;
   margin-bottom: 16px;
+  /* Darker than --color-accent-text: on the ABOUT background axe measured
+     4.43:1; this is 5.3:1 (#269). */
+  color: #9c380a;
 }
 
 .aboutHead .sectionEn::after {
@@ -629,6 +633,8 @@
 .aboutEmphasis {
   position: relative;
   display: inline-block;
+  /* Keeps the z-index: -1 marker above the section background (#269). */
+  isolation: isolate;
   font-weight: 700;
   color: var(--color-text);
 }
@@ -924,6 +930,17 @@
     left: -42px;
   }
 
+  /* The lower-right photo hung over the title below the collage (#269). */
+  .heroImageSub {
+    bottom: -14px;
+  }
+
+  /* The second line is the smaller one, as on desktop (it was 2.8rem against
+     the first line's 2.2rem). */
+  .heroTitleSmaller {
+    font-size: 2rem;
+  }
+
   /* Side by side, not stacked: one row of buttons. */
   .heroActions {
     flex-wrap: nowrap;
@@ -1173,6 +1190,39 @@
 @media (max-width: 1024px) {
   .guideGrid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Tablets, still two columns: a smaller collage so it stays in its own
+   column instead of covering the title (#269). */
+@media (min-width: 769px) and (max-width: 1024px) {
+  .heroTitle {
+    font-size: 2.4rem;
+  }
+
+  .heroTitleSmaller {
+    font-size: 2.3rem;
+  }
+
+  .heroImage {
+    width: 260px;
+    height: 260px;
+  }
+
+  .heroImageSub,
+  .heroImageSub4 {
+    width: 150px;
+    height: 150px;
+  }
+
+  .heroImageSub {
+    bottom: -30px;
+    right: -20px;
+  }
+
+  .heroImageSub4 {
+    top: -26px;
+    left: -10px;
   }
 }
 
