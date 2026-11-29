@@ -8,6 +8,7 @@ import {
   type Result,
 } from '../../lib/salt-equivalent/convert'
 import { trackEvent } from '../../lib/analytics'
+import { useSettled } from './useSettled'
 // Cards, questions, and choices come from the nutrition check; text fields
 // from the recipe input and the expiry record.
 import base from './NutritionCheck.module.css'
@@ -69,10 +70,13 @@ export default function SaltConverter() {
   const inputLabel =
     direction === 'sodiumToSalt' ? 'ナトリウムの量（mg）' : '食塩相当量（g）'
   // Read out only the two values; the notes below would be re-read on every
-  // keystroke if the whole result were a live region.
-  const announcement = result
-    ? `食塩相当量 ${result.saltLabel}g、ナトリウム ${number(result.sodiumMg, 1)}mg`
-    : ''
+  // keystroke if the whole result were a live region. Settled, so the values
+  // are read once after typing stops.
+  const announcement = useSettled(
+    result
+      ? `食塩相当量 ${result.saltLabel}g、ナトリウム ${number(result.sodiumMg, 1)}mg`
+      : '',
+  )
 
   return (
     <div className={base.tool}>

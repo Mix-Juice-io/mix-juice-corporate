@@ -680,16 +680,20 @@ export default function PackagingLedger() {
               onChange={(contact) => updateDraft({ contact })}
             />
           </Question>
-          {notes.length > 0 && (
-            <div className={base.tip} aria-live="polite">
-              {notes.map((n) => (
-                <div key={n.text}>
-                  <p>{n.text}</p>
-                  <SourceLinks ids={n.sources} />
-                </div>
-              ))}
-            </div>
-          )}
+          {/* The live region is always in the page; only the tip inside it
+              comes and goes, so the notes are read when they appear. */}
+          <div aria-live="polite">
+            {notes.length > 0 && (
+              <div className={base.tip}>
+                {notes.map((n) => (
+                  <div key={n.text}>
+                    <p>{n.text}</p>
+                    <SourceLinks ids={n.sources} />
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
         </Question>
 
         <Question

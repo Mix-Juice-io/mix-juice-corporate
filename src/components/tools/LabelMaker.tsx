@@ -29,6 +29,7 @@ import {
   type Option,
 } from './LabelMakerFields'
 import LabelPrint from './LabelPrint'
+import { useSettled } from './useSettled'
 // Shares the other tools' look: cards, questions, and choices from the
 // nutrition check, text fields from the recipe input, labeled fields and the
 // printable sheet from the expiry record.
@@ -79,38 +80,47 @@ function todayInJapan(): string {
   }).format(new Date())
 }
 
+// One group of allergen checkboxes (mandatory or recommended), named by its
+// legend so a screen reader announces the group with each checkbox.
 function AllergenBoxes({
+  legend,
   mandatory,
   value,
   onChange,
 }: {
+  legend: string
   mandatory: boolean
   value: string[]
   onChange: (value: string[]) => void
 }) {
   const items = ALLERGENS.filter((a) => a.mandatory === mandatory)
   return (
-    <div className={styles.allergens}>
-      {items.map((a) => {
-        const id = fid(`allergen-${a.id}`)
-        const checked = value.includes(a.id)
-        return (
-          <label key={a.id} htmlFor={id} className={styles.allergen}>
-            <input
-              id={id}
-              type="checkbox"
-              checked={checked}
-              onChange={() =>
-                onChange(
-                  checked ? value.filter((v) => v !== a.id) : [...value, a.id],
-                )
-              }
-            />
-            <span>{a.label === '乳成分' ? '乳' : a.label}</span>
-          </label>
-        )
-      })}
-    </div>
+    <fieldset className={styles.allergenGroup}>
+      <legend className={styles.groupTitle}>{legend}</legend>
+      <div className={styles.allergens}>
+        {items.map((a) => {
+          const id = fid(`allergen-${a.id}`)
+          const checked = value.includes(a.id)
+          return (
+            <label key={a.id} htmlFor={id} className={styles.allergen}>
+              <input
+                id={id}
+                type="checkbox"
+                checked={checked}
+                onChange={() =>
+                  onChange(
+                    checked
+                      ? value.filter((v) => v !== a.id)
+                      : [...value, a.id],
+                  )
+                }
+              />
+              <span>{a.label === '乳成分' ? '乳' : a.label}</span>
+            </label>
+          )
+        })}
+      </div>
+    </fieldset>
   )
 }
 
@@ -186,6 +196,13 @@ export default function LabelMaker() {
     (p) => p.field === 'recipe' || p.field.startsWith('row-'),
   )
   const targets = currentTargets(draft.rows)
+  // Live region under the recipe: settled, so it is read once after typing
+  // stops rather than on every keystroke.
+  const targetStatus = useSettled(
+    targets.length > 0
+      ? `重量1位：${targets.map((t) => t.name).join('、')}`
+      : '原材料・重量・種類を入れると、重量1位の原材料をここに表示します。',
+  )
   const hasWater = draft.rows.some((r) => r.kind === 'water')
 
   const handleSubmit = (e: React.SubmitEvent<HTMLFormElement>) => {
@@ -249,12 +266,16 @@ export default function LabelMaker() {
           <p className={base.lead}>
             1つの商品の一括表示を作ります。入力した内容は送信も保存もしません。
           </p>
-          {loadedExample && (
-            <p className={base.staleBanner} role="status">
-              入力例「{loadedExample}
-              」を読み込みました。名称・配合・期限・事業者などを自分の商品に書き換えてから、「表示を作る」を押してください。
-            </p>
-          )}
+          {/* The live region is always in the page; only the banner inside
+              it comes and goes, so the message is read when it appears. */}
+          <div role="status">
+            {loadedExample && (
+              <p className={base.staleBanner}>
+                入力例「{loadedExample}
+                」を読み込みました。名称・配合・期限・事業者などを自分の商品に書き換えてから、「表示を作る」を押してください。
+              </p>
+            )}
+          </div>
         </div>
 
         {problems.length > 0 && (
@@ -328,9 +349,7 @@ export default function LabelMaker() {
             invalid={invalid}
           />
           <p className={record.status} aria-live="polite">
-            {targets.length > 0
-              ? `重量1位：${targets.map((t) => t.name).join('、')}`
-              : '原材料・重量・種類を入れると、重量1位の原材料をここに表示します。'}
+            {targetStatus}
           </p>
           {hasWater && (
             <Checkbox
@@ -390,18 +409,14 @@ export default function LabelMaker() {
           title="含まれるアレルゲン"
           hint="原材料・添加物の仕入先の規格書などで、二次原料までさかのぼって確認してください。選んだ品目を、原材料名の欄の最後に「（一部に〇〇・〇〇を含む）」とまとめて書きます（一括表示）。原材料ごとに書く個別表示が原則で、このツールは一括表示だけを作ります。"
         >
-          <p className={styles.groupTitle}>
-            特定原材料（表示の義務があります）
-          </p>
           <AllergenBoxes
+            legend="特定原材料（表示の義務があります）"
             mandatory
             value={draft.allergens}
             onChange={(allergens) => update({ allergens })}
           />
-          <p className={styles.groupTitle}>
-            特定原材料に準ずるもの（表示が推奨されています）
-          </p>
           <AllergenBoxes
+            legend="特定原材料に準ずるもの（表示が推奨されています）"
             mandatory={false}
             value={draft.allergens}
             onChange={(allergens) => update({ allergens })}
@@ -608,11 +623,11 @@ export default function LabelMaker() {
           >
             表示を作る
           </button>
-          {stale && (
-            <p className={base.staleNote} role="status">
-              入力を変更しました。「表示を作る」を押すと、結果を更新します。
-            </p>
-          )}
+          {/* Always in the page, so the note is read when it appears. */}
+          <p className={base.staleNote} role="status">
+            {stale &&
+              '入力を変更しました。「表示を作る」を押すと、結果を更新します。'}
+          </p>
         </div>
       </form>
 

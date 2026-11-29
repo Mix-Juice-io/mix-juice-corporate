@@ -5,15 +5,25 @@
 
 /* ---- Allergens ---- */
 
+/* Allergen groups are fieldsets (legend = group name) without the default
+   frame. */
+.allergenGroup {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: none;
+}
+
+.allergenGroup + .allergenGroup {
+  margin-top: 14px;
+}
+
 .groupTitle {
-  margin: 14px 0 8px;
+  margin: 0 0 8px;
+  padding: 0;
   font-size: 0.9rem;
   font-weight: 700;
   color: var(--color-text);
-}
-
-.groupTitle:first-of-type {
-  margin-top: 0;
 }
 
 .allergens {

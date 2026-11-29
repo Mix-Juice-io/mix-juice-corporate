@@ -423,6 +423,20 @@ export default function LabelPrint({ label }: { label: Label }) {
   // The hint's buttons disappear once the label fits, so move focus to the
   // fit message, which now says the size it prints at.
   const fitRef = useRef<HTMLParagraphElement>(null)
+  const fitMessage =
+    layout && frame && inset !== null
+      ? point === null
+        ? `${min}ポイントでは、このラベルに収まりません。${
+            needHeight !== null
+              ? `この幅（${layout.label.width}mm）なら、高さが約${needHeight}mm以上のラベルが必要です。`
+              : ''
+          }幅の広いラベルにする、内側の余白を小さくする${hasNutrition && s.withNutrition ? '、栄養成分表示を別のラベルにする' : ''}などを試してください。`
+        : `文字の大きさ：${point}ポイント（下限 ${min}ポイント）。${
+            s.mode === 'sheet'
+              ? `A4の用紙1枚に${layout.columns * layout.rows}枚（${layout.columns}列×${layout.rows}段）印刷します。`
+              : '1ページに1枚印刷します。'
+          }`
+      : null
   const focusFit = () => requestAnimationFrame(() => fitRef.current?.focus())
   const switchToPreset = (id: string) => {
     set({ mode: 'sheet' })
@@ -740,24 +754,29 @@ export default function LabelPrint({ label }: { label: Label }) {
                 画面の幅に合わせて縮小して表示しています。実際の大きさは、印刷して確かめてください。
               </p>
             )}
+          </>
+        ) : (
+          problems.length === 0 && (
+            <p className={base.smallLine}>
+              寸法を入れると、ここに見本が出ます。
+            </p>
+          )
+        )}
+        {/* Always in the page, so the fit is read when it first appears, not
+            only when it changes. */}
+        <div role="status">
+          {fitMessage !== null && (
             <p
               ref={fitRef}
               tabIndex={-1}
               className={point === null ? styles.fitError : styles.fitOk}
-              role="status"
             >
-              {point === null
-                ? `${min}ポイントでは、このラベルに収まりません。${
-                    needHeight !== null
-                      ? `この幅（${layout.label.width}mm）なら、高さが約${needHeight}mm以上のラベルが必要です。`
-                      : ''
-                  }幅の広いラベルにする、内側の余白を小さくする${hasNutrition && s.withNutrition ? '、栄養成分表示を別のラベルにする' : ''}などを試してください。`
-                : `文字の大きさ：${point}ポイント（下限 ${min}ポイント）。${
-                    s.mode === 'sheet'
-                      ? `A4の用紙1枚に${layout.columns * layout.rows}枚（${layout.columns}列×${layout.rows}段）印刷します。`
-                      : '1ページに1枚印刷します。'
-                  }`}
+              {fitMessage}
             </p>
+          )}
+        </div>
+        {layout && frame && inset !== null && (
+          <>
             {point === null && needHeight !== null && (
               <div className={styles.fitHelp}>
                 {fittingPresets.length > 0 ? (
@@ -815,12 +834,6 @@ export default function LabelPrint({ label }: { label: Label }) {
               ))}
             </div>
           </>
-        ) : (
-          problems.length === 0 && (
-            <p className={base.smallLine}>
-              寸法を入れると、ここに見本が出ます。
-            </p>
-          )
         )}
       </div>
 

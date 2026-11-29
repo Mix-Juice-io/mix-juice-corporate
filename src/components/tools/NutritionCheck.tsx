@@ -570,11 +570,11 @@ export default function NutritionCheck() {
           >
             結果を見る
           </button>
-          {stale && (
-            <p className={styles.staleNote} role="status">
-              回答を変更しました。「結果を見る」を押すと、結果を更新します。
-            </p>
-          )}
+          {/* Always in the page, so the note is read when it appears. */}
+          <p className={styles.staleNote} role="status">
+            {stale &&
+              '回答を変更しました。「結果を見る」を押すと、結果を更新します。'}
+          </p>
         </div>
       </form>
 
