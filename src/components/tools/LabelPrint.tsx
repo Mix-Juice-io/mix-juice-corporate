@@ -239,8 +239,15 @@ export default function LabelPrint({ label }: { label: Label }) {
   const [point, setPoint] = useState<number | null>(null)
   const [needHeight, setNeedHeight] = useState<number | null>(null)
   const [printing, setPrinting] = useState(false)
+  // Bumped on every click, so each click sets up the print styles again and
+  // prints, even when a browser skipped afterprint and printing stayed true.
+  const [printRun, setPrintRun] = useState(0)
+  // The sheet presets the label fits on at the minimum size, for the hint
+  // shown when it doesn't fit the chosen size.
+  const [fittingIds, setFittingIds] = useState<string[]>([])
   const frameRef = useRef<HTMLDivElement>(null)
   const innerRef = useRef<HTMLDivElement>(null)
+  const probesRef = useRef<HTMLDivElement>(null)
   const sentPrint = useRef(false)
 
   const { layout, inset, errors, problems } = readLayout(s)
@@ -254,6 +261,16 @@ export default function LabelPrint({ label }: { label: Label }) {
           height: layout.label.height - inset * 2,
         }
       : null
+  // The frame each sheet preset would give with the same inset, measured
+  // off-screen to tell which presets the label fits on.
+  const probeFrames =
+    inset !== null
+      ? SHEET_PRESETS.map((p) => ({
+          id: p.id,
+          width: p.layout.label.width - inset * 2,
+          height: p.layout.label.height - inset * 2,
+        })).filter((f) => f.width > 0 && f.height > 0)
+      : []
 
   // Find the largest font size that fits, on the preview itself (drawn at the
   // printed size in mm), before the browser paints it.
@@ -285,6 +302,22 @@ export default function LabelPrint({ label }: { label: Label }) {
             )
           : null,
       )
+      const probes =
+        probesRef.current?.querySelectorAll<HTMLElement>('[data-probe]')
+      setFittingIds(
+        found === null && probes
+          ? [...probes]
+              .filter((el) => {
+                const content = el.firstElementChild
+                return (
+                  content !== null &&
+                  content.scrollHeight <= el.clientHeight &&
+                  content.scrollWidth <= el.clientWidth
+                )
+              })
+              .map((el) => el.dataset.probe ?? '')
+          : [],
+      )
     }
     measure()
     // Web fonts can change the text's size once they load.
@@ -301,7 +334,7 @@ export default function LabelPrint({ label }: { label: Label }) {
   // Print only the label sheet: the page size comes from @page, and the rest
   // of the page is hidden while html[data-label-print] is set.
   useEffect(() => {
-    if (!printing || !layout) return
+    if (printRun === 0 || !layout) return
     const style = document.createElement('style')
     style.textContent = pageCss(layout.paper)
     document.head.append(style)
@@ -320,7 +353,7 @@ export default function LabelPrint({ label }: { label: Label }) {
       style.remove()
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [printing])
+  }, [printRun])
 
   const set = (patch: Partial<Settings>) =>
     setS((prev) => ({ ...prev, ...patch }))
@@ -340,6 +373,24 @@ export default function LabelPrint({ label }: { label: Label }) {
   }
   const preset = SHEET_PRESETS.find((p) => p.id === s.presetId)
   const canPrint = layout !== null && point !== null
+  const fittingPresets = SHEET_PRESETS.filter((p) => fittingIds.includes(p.id))
+
+  // The hint's buttons disappear once the label fits, so move focus to the
+  // fit message, which now says the size it prints at.
+  const fitRef = useRef<HTMLParagraphElement>(null)
+  const focusFit = () => requestAnimationFrame(() => fitRef.current?.focus())
+  const switchToPreset = (id: string) => {
+    set({ mode: 'sheet' })
+    choosePreset(id)
+    focusFit()
+  }
+  const switchToSingle = (width: number, height: number) => {
+    set({
+      mode: 'single',
+      single: { width: String(width), height: String(height) },
+    })
+    focusFit()
+  }
 
   const onPrint = () => {
     if (!canPrint) return
@@ -348,6 +399,7 @@ export default function LabelPrint({ label }: { label: Label }) {
       trackEvent('mix_tool_print', { tool_id: TOOL_ID, print_layout: s.mode })
     }
     setPrinting(true)
+    setPrintRun((n) => n + 1)
   }
 
   return (
@@ -596,6 +648,8 @@ export default function LabelPrint({ label }: { label: Label }) {
               </div>
             </div>
             <p
+              ref={fitRef}
+              tabIndex={-1}
               className={point === null ? styles.fitError : styles.fitOk}
               role="status"
             >
@@ -611,6 +665,62 @@ export default function LabelPrint({ label }: { label: Label }) {
                       : '1ページに1枚印刷します。'
                   }`}
             </p>
+            {point === null && needHeight !== null && (
+              <div className={styles.fitHelp}>
+                {fittingPresets.length > 0 ? (
+                  <>
+                    <p>{min}ポイントで収まる用紙：</p>
+                    <ul>
+                      {fittingPresets.map((p) => (
+                        <li key={p.id}>
+                          <button
+                            type="button"
+                            className={styles.linkButton}
+                            onClick={() => switchToPreset(p.id)}
+                          >
+                            {p.name}
+                          </button>
+                        </li>
+                      ))}
+                    </ul>
+                  </>
+                ) : (
+                  <p>用紙の候補には、{min}ポイントで収まるものがありません。</p>
+                )}
+                <p>
+                  ラベルプリンター（ロール紙）や、ラベルの大きさに切った用紙なら、
+                  <button
+                    type="button"
+                    className={styles.linkButton}
+                    onClick={() =>
+                      switchToSingle(layout.label.width, needHeight)
+                    }
+                  >
+                    「ラベル1枚ずつ」で幅{layout.label.width}mm×高さ
+                    {needHeight}mmにする
+                  </button>
+                  と印刷できます。
+                </p>
+              </div>
+            )}
+            <div ref={probesRef} className={styles.probes} aria-hidden="true">
+              {probeFrames.map((f) => (
+                <div
+                  key={f.id}
+                  data-probe={f.id}
+                  className={styles.frame}
+                  style={{
+                    width: `${f.width}mm`,
+                    height: `${f.height}mm`,
+                    fontSize: `${min}pt`,
+                  }}
+                >
+                  <div>
+                    <LabelContent label={label} withNutrition={withNutrition} />
+                  </div>
+                </div>
+              ))}
+            </div>
           </>
         ) : (
           problems.length === 0 && (

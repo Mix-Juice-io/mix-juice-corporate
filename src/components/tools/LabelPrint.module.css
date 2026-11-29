@@ -76,6 +76,57 @@
   color: #b42318;
 }
 
+.fitOk:focus-visible,
+.fitError:focus-visible {
+  outline: 2px solid var(--color-accent-text);
+  outline-offset: 2px;
+}
+
+/* Where the label fits instead: sheet presets, or one label per page. */
+.fitHelp {
+  margin-top: 8px;
+  font-size: 0.92rem;
+  line-height: 1.7;
+  color: var(--color-text);
+}
+
+.fitHelp ul {
+  margin: 4px 0 8px;
+  padding-left: 1.2em;
+}
+
+/* A button is an inline block: without this, the bullet lines up with the
+   last line of a wrapped preset name instead of the first. */
+.fitHelp li .linkButton {
+  vertical-align: top;
+}
+
+.linkButton {
+  padding: 0;
+  border: none;
+  background: none;
+  font: inherit;
+  color: var(--color-accent-text);
+  text-align: left;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.linkButton:focus-visible {
+  outline: 2px solid var(--color-accent-text);
+  outline-offset: 2px;
+}
+
+/* Off-screen copies of the label, one per sheet preset, measured to find
+   the presets it fits on. Laid out (not display: none) but never seen. */
+.probes {
+  position: absolute;
+  top: 0;
+  left: -10000px;
+  visibility: hidden;
+  pointer-events: none;
+}
+
 .tips {
   margin: 16px 0 0;
   padding-left: 1.2em;
