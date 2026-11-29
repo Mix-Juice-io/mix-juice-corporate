@@ -125,6 +125,12 @@
   margin-bottom: 28px;
 }
 
+.heroActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 16px;
+}
+
 /* Hero Visual */
 .heroVisual {
   position: relative;
@@ -803,6 +809,8 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
+  /* A 44px tap target for a standalone link (it was 22px tall, #268). */
+  min-height: 44px;
   font-size: 0.85rem;
   font-weight: 600;
   color: var(--color-accent-text);
@@ -870,11 +878,21 @@
 
 /* ===== Responsive ===== */
 @media (max-width: 768px) {
+  /* Phones: a smaller collage and less space above it, so the two buttons
+     under the lead fit on the first screen of a 664px-tall phone (#268). */
+  .hero {
+    padding-top: 80px;
+  }
+
   .heroInner {
     grid-template-columns: 1fr;
-    gap: 40px;
-    padding-top: 20px;
+    gap: 20px;
+    padding-top: 28px;
     padding-bottom: 40px;
+  }
+
+  .heroDesc {
+    margin-bottom: 18px;
   }
 
   .heroTitle {
@@ -886,8 +904,37 @@
   }
 
   .heroImage {
-    width: 280px;
-    height: 280px;
+    width: 180px;
+    height: 180px;
+  }
+
+  .heroImageSub,
+  .heroImageSub4 {
+    width: 140px;
+    height: 140px;
+  }
+
+  .heroImageSub {
+    bottom: -32px;
+    right: -32px;
+  }
+
+  .heroImageSub4 {
+    top: -26px;
+    left: -42px;
+  }
+
+  /* Side by side, not stacked: one row of buttons. */
+  .heroActions {
+    flex-wrap: nowrap;
+    gap: 12px;
+  }
+
+  .heroActions :global(.btn) {
+    flex: 1 1 0;
+    padding-left: 12px;
+    padding-right: 12px;
+    text-align: center;
   }
 
   .sectionJp {

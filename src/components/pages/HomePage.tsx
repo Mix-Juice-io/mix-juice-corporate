@@ -54,6 +54,27 @@ export default function HomePage({ guide }: Props) {
             <p className={styles.heroDesc}>
               EC現場の「困った」を、丁寧にアプリにしていく小さな専門集団です。
             </p>
+            {/* The two main destinations, on the first screen (#268). */}
+            <div className={styles.heroActions}>
+              <Link
+                to="/service/f-label/"
+                className="btn btn-primary"
+                data-track-event="mix_cta_click"
+                data-track-cta-id="home_hero_flabel"
+                data-track-surface="home_hero"
+              >
+                Fラベルを見る
+              </Link>
+              <Link
+                to="/tools/"
+                className="btn btn-outline"
+                data-track-event="mix_cta_click"
+                data-track-cta-id="home_hero_tools"
+                data-track-surface="home_hero"
+              >
+                無料ツールを使う
+              </Link>
+            </div>
           </div>
           <div className={styles.heroVisual}>
             <img
