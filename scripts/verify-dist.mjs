@@ -20,6 +20,9 @@
 //   (h) Microsoft Clarity records what a page shows. The contact page and the
 //       404 page never load it, and on every other page each React island
 //       (where visitors type) sits directly inside data-clarity-mask="True".
+//   (i) Each scrolling table wrapper (.art-table-wrap) is a named, focusable
+//       region so keyboard users can scroll it, and no <th> is empty
+//       (axe: scrollable-region-focusable, empty-table-header).
 
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs'
 import { extname, join, relative, sep } from 'node:path'
@@ -198,6 +201,24 @@ for (const file of files) {
     for (const required of ['data-track-surface', 'data-track-cta-id']) {
       if (!attrs[required]) report(file, `${label} is missing ${required}`)
     }
+  }
+
+  // (i) table wrappers can be scrolled by keyboard; header cells have text
+  for (const { attrs } of tags) {
+    if (!(attrs.class ?? '').split(/\s+/).includes('art-table-wrap')) continue
+    if (
+      attrs.role !== 'region' ||
+      attrs.tabindex !== '0' ||
+      !attrs['aria-label']?.trim()
+    ) {
+      report(
+        file,
+        '.art-table-wrap needs role="region", tabindex="0" and an aria-label',
+      )
+    }
+  }
+  if (/<th\b[^>]*>\s*<\/th>/.test(html)) {
+    report(file, 'empty <th>; give it text or make it a <td>')
   }
 }
 

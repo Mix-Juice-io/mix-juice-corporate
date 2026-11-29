@@ -56,9 +56,15 @@
   margin-top: 12px;
 }
 
+/* Focusable (role="region") so keyboard users can scroll a wide table. */
 .tableWrap {
   overflow-x: auto;
   margin: 12px 0 4px;
+}
+
+.tableWrap:focus-visible {
+  outline: 2px solid var(--color-accent-text);
+  outline-offset: 2px;
 }
 
 .table {
@@ -77,11 +83,16 @@
   vertical-align: top;
 }
 
-.table th {
+.table thead th {
   background: rgba(255, 255, 255, 0.6);
   color: var(--color-text);
   font-weight: 700;
   white-space: nowrap;
+}
+
+/* Row headers (the first column) look like the other cells on wide screens. */
+.table tbody th {
+  font-weight: 400;
 }
 
 .meta {
@@ -160,5 +171,54 @@
   .linkRow {
     flex-direction: column;
     gap: 10px;
+  }
+}
+
+/* Phones: a four-column table squeezed its text column to ~110px, so each
+   row becomes a card. The header row is hidden and each cell shows its
+   column name from data-label instead. */
+@media (max-width: 600px) {
+  .table thead {
+    display: none;
+  }
+
+  .table,
+  .table tbody,
+  .table tr,
+  .table th,
+  .table td {
+    display: block;
+    width: auto;
+  }
+
+  .table tr {
+    border: 1px solid rgba(109, 103, 95, 0.18);
+  }
+
+  .table tr + tr {
+    margin-top: 12px;
+  }
+
+  .table th,
+  .table td {
+    border: none;
+  }
+
+  .table tbody th {
+    background: rgba(255, 255, 255, 0.6);
+    color: var(--color-text);
+    font-weight: 700;
+  }
+
+  .table td {
+    border-top: 1px solid rgba(109, 103, 95, 0.18);
+  }
+
+  .table td[data-label]::before {
+    content: attr(data-label);
+    display: block;
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--color-text);
   }
 }

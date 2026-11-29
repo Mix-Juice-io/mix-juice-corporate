@@ -627,10 +627,16 @@ a.art-detail-cat:hover {
   color: var(--color-text-light);
 }
 
-/* Tables are wrapped by rehype-wrap-tables so wide ones scroll on their own. */
+/* Tables are wrapped by rehype-wrap-tables so wide ones scroll on their own.
+   The wrapper takes keyboard focus (arrow keys scroll it), so show a ring. */
 .art-table-wrap {
   margin: 20px 0;
   overflow-x: auto;
+}
+
+.art-table-wrap:focus-visible {
+  outline: 2px solid var(--color-accent-text);
+  outline-offset: 2px;
 }
 
 .art-body table {

@@ -131,48 +131,71 @@ export default function PrivacyPage() {
               <p className={styles.paragraph}>
                 本サイトでは、次のサービスのプログラムを読み込んでいます。ページを開くと、お使いのブラウザから各社に次の情報が送られます。
               </p>
-              <div className={styles.tableWrap}>
+              <div
+                className={styles.tableWrap}
+                role="region"
+                aria-label="表：4. 外部への送信（Cookieなどの利用）"
+                tabIndex={0}
+              >
                 <table className={styles.table}>
                   <thead>
                     <tr>
-                      <th>送信先とサービス</th>
-                      <th>送られる情報</th>
-                      <th>目的</th>
-                      <th>読み込むページ</th>
+                      <th scope="col">送信先とサービス</th>
+                      <th scope="col">送られる情報</th>
+                      <th scope="col">目的</th>
+                      <th scope="col">読み込むページ</th>
                     </tr>
                   </thead>
                   <tbody>
                     <tr>
-                      <td>Google LLC（Googleアナリティクス 4）</td>
-                      <td>
+                      <th scope="row">Google LLC（Googleアナリティクス 4）</th>
+                      <td data-label="送られる情報">
                         閲覧したページのURLとタイトル、参照元のURL、閲覧の日時、ブラウザ・端末・画面の大きさ・言語などの情報、IPアドレス、Cookieに保存した識別子、本サイトでの操作（リンクのクリック、ツールの利用、記事を読み進めた位置など）
                       </td>
-                      <td>アクセスの集計と、本サイトの改善</td>
-                      <td>本サイトのすべてのページ</td>
+                      <td data-label="目的">
+                        アクセスの集計と、本サイトの改善
+                      </td>
+                      <td data-label="読み込むページ">
+                        本サイトのすべてのページ
+                      </td>
                     </tr>
                     <tr>
-                      <td>Cloudflare, Inc.（Cloudflare Turnstile）</td>
-                      <td>
+                      <th scope="row">
+                        Cloudflare, Inc.（Cloudflare Turnstile）
+                      </th>
+                      <td data-label="送られる情報">
                         ブラウザ・端末の情報、IPアドレス、ページでの操作など、ロボットによる送信かどうかを判定するための情報
                       </td>
-                      <td>迷惑な送信を防ぐため</td>
-                      <td>お問い合わせのページ</td>
+                      <td data-label="目的">迷惑な送信を防ぐため</td>
+                      <td data-label="読み込むページ">お問い合わせのページ</td>
                     </tr>
                     <tr>
-                      <td>Cloudflare, Inc.（Cloudflare Web Analytics）</td>
-                      <td>
+                      <th scope="row">
+                        Cloudflare, Inc.（Cloudflare Web Analytics）
+                      </th>
+                      <td data-label="送られる情報">
                         閲覧したページのURL、参照元のURL、ページの表示にかかった時間などの計測値、ブラウザ・端末の情報、IPアドレス
                       </td>
-                      <td>アクセスの集計と、表示の速さの改善</td>
-                      <td>本サイトのすべてのページ</td>
+                      <td data-label="目的">
+                        アクセスの集計と、表示の速さの改善
+                      </td>
+                      <td data-label="読み込むページ">
+                        本サイトのすべてのページ
+                      </td>
                     </tr>
                     <tr>
-                      <td>Microsoft Corporation（Microsoft Clarity）</td>
-                      <td>
+                      <th scope="row">
+                        Microsoft Corporation（Microsoft Clarity）
+                      </th>
+                      <td data-label="送られる情報">
                         閲覧したページのURL、参照元のURL、閲覧の日時、ブラウザ・端末・画面の大きさなどの情報、IPアドレス、Cookieに保存した識別子、ページの中での操作（マウスの動き、クリック、スクロール、入力の操作があったこと）、表示されたページの内容（入力欄の内容、数字、メールアドレス、無料ツールの画面の文字は、伏せ字に置き換えます）
                       </td>
-                      <td>ページの中での操作の記録と、本サイトの改善</td>
-                      <td>お問い合わせのページを除く、本サイトのページ</td>
+                      <td data-label="目的">
+                        ページの中での操作の記録と、本サイトの改善
+                      </td>
+                      <td data-label="読み込むページ">
+                        お問い合わせのページを除く、本サイトのページ
+                      </td>
                     </tr>
                   </tbody>
                 </table>
