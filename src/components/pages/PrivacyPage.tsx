@@ -34,6 +34,21 @@ const MICROSOFT_PRIVACY_URL =
 const ZOHO_PRIVACY_URL = 'https://www.zoho.co.jp/privacy/'
 const CONTACT_EMAIL = 'support@mix-juice.io'
 
+// Table of contents: [h2 id, h2 text]. Keep in step with the headings below
+// (`npm run verify` fails on an anchor without a matching id).
+const TOC = [
+  ['operator', '1. 事業者'],
+  ['purposes', '2. 取得する情報と利用目的'],
+  ['third-parties', '3. 第三者への提供'],
+  ['external', '4. 外部への送信（Cookieなどの利用）'],
+  ['outsourcing', '5. 取り扱いの委託と、情報を扱う場所'],
+  ['security', '6. 安全管理のための措置'],
+  ['retention', '7. 保存期間'],
+  ['requests', '8. 開示などのご請求'],
+  ['complaints', '9. 苦情とお問い合わせの窓口'],
+  ['revisions', '10. 改定'],
+] as const
+
 function ExternalLink({ href, children }: { href: string; children: string }) {
   return (
     <a
@@ -41,6 +56,7 @@ function ExternalLink({ href, children }: { href: string; children: string }) {
       className={styles.link}
       target="_blank"
       rel="noopener noreferrer"
+      aria-describedby="new-tab-note"
     >
       {children}
     </a>
@@ -74,8 +90,25 @@ export default function PrivacyPage() {
               Clarityを使っています。
             </p>
 
+            <nav className={styles.toc} aria-labelledby="privacy-toc-title">
+              <p id="privacy-toc-title" className={styles.tocTitle}>
+                目次
+              </p>
+              <ol className={styles.tocList}>
+                {TOC.map(([id, title]) => (
+                  <li key={id}>
+                    <a href={`#${id}`} className={styles.link}>
+                      {title}
+                    </a>
+                  </li>
+                ))}
+              </ol>
+            </nav>
+
             <section className={styles.section}>
-              <h2 className={styles.sectionTitle}>1. 事業者</h2>
+              <h2 id="operator" className={styles.sectionTitle}>
+                1. 事業者
+              </h2>
               <dl className={styles.meta}>
                 <dt>運営者</dt>
                 <dd>Mix-Juice</dd>
@@ -89,7 +122,9 @@ export default function PrivacyPage() {
             </section>
 
             <section className={styles.section}>
-              <h2 className={styles.sectionTitle}>2. 取得する情報と利用目的</h2>
+              <h2 id="purposes" className={styles.sectionTitle}>
+                2. 取得する情報と利用目的
+              </h2>
               <h3 className={styles.subSectionTitle}>2.1 お問い合わせ</h3>
               <p className={styles.paragraph}>
                 <Link to="/contact/" className={styles.link}>
@@ -123,14 +158,16 @@ export default function PrivacyPage() {
             </section>
 
             <section className={styles.section}>
-              <h2 className={styles.sectionTitle}>3. 第三者への提供</h2>
+              <h2 id="third-parties" className={styles.sectionTitle}>
+                3. 第三者への提供
+              </h2>
               <p className={styles.paragraph}>
                 法令に基づく場合を除き、ご本人の同意なく、個人情報を第三者に提供しません。
               </p>
             </section>
 
             <section className={styles.section}>
-              <h2 className={styles.sectionTitle}>
+              <h2 id="external" className={styles.sectionTitle}>
                 4. 外部への送信（Cookieなどの利用）
               </h2>
               <p className={styles.paragraph}>
@@ -236,7 +273,7 @@ export default function PrivacyPage() {
             </section>
 
             <section className={styles.section}>
-              <h2 className={styles.sectionTitle}>
+              <h2 id="outsourcing" className={styles.sectionTitle}>
                 5. 取り扱いの委託と、情報を扱う場所
               </h2>
               <p className={styles.paragraph}>
@@ -256,7 +293,9 @@ export default function PrivacyPage() {
             </section>
 
             <section className={styles.section}>
-              <h2 className={styles.sectionTitle}>6. 安全管理のための措置</h2>
+              <h2 id="security" className={styles.sectionTitle}>
+                6. 安全管理のための措置
+              </h2>
               <ul className={styles.list}>
                 <li>
                   お問い合わせの内容を見られるのは、当方の代表者に限ります。
@@ -275,14 +314,18 @@ export default function PrivacyPage() {
             </section>
 
             <section className={styles.section}>
-              <h2 className={styles.sectionTitle}>7. 保存期間</h2>
+              <h2 id="retention" className={styles.sectionTitle}>
+                7. 保存期間
+              </h2>
               <p className={styles.paragraph}>
                 お問い合わせの内容は、回答とご相談への対応に必要な間だけ保存し、必要がなくなったら消去します。
               </p>
             </section>
 
             <section className={styles.section}>
-              <h2 className={styles.sectionTitle}>8. 開示などのご請求</h2>
+              <h2 id="requests" className={styles.sectionTitle}>
+                8. 開示などのご請求
+              </h2>
               <p className={styles.paragraph}>
                 当方が保有するご自身の個人情報について、利用目的の通知、開示、訂正・追加・削除、利用の停止・消去、第三者への提供の停止、第三者に提供した記録の開示を求めることができます。
                 {CONTACT_EMAIL}
@@ -291,7 +334,7 @@ export default function PrivacyPage() {
             </section>
 
             <section className={styles.section}>
-              <h2 className={styles.sectionTitle}>
+              <h2 id="complaints" className={styles.sectionTitle}>
                 9. 苦情とお問い合わせの窓口
               </h2>
               <p className={styles.paragraph}>
@@ -301,7 +344,9 @@ export default function PrivacyPage() {
             </section>
 
             <section className={styles.section}>
-              <h2 className={styles.sectionTitle}>10. 改定</h2>
+              <h2 id="revisions" className={styles.sectionTitle}>
+                10. 改定
+              </h2>
               <p className={styles.paragraph}>
                 このポリシーを変えるときは、このページでお知らせします。
               </p>

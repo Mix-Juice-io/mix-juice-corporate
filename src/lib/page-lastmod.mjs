@@ -23,7 +23,8 @@ export const PAGE_LASTMOD = {
   '/privacy/': '2026-11-11',
   // Company profile, new (#52).
   '/about/': '2026-11-08',
-  '/tools/': '2026-11-03',
+  // Tools index: the intro now says the packaging ledger saves to the browser.
+  '/tools/': '2026-11-30',
   '/tools/food-label-maker/': '2026-11-11',
   '/tools/food-label-maker/how-to/': '2026-11-04',
   '/tools/food-label-maker/examples/baked-sweets/': '2026-11-03',
