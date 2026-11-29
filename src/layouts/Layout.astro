@@ -192,8 +192,12 @@ const websiteJsonLd = {
     )}
   </head>
   <body>
+    <!-- Skip link (WCAG 2.4.1): the first Tab stop, shown only when focused. -->
+    <a class="skip-link" href="#main">
+      本文へ移動
+    </a>
     <Header />
-    <main>
+    <main id="main" tabindex="-1">
       <slot />
     </main>
     <Footer />

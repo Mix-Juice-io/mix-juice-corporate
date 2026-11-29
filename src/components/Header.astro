@@ -1,16 +1,30 @@
 ---
 import styles from './Header.module.css'
 
+// Japanese labels like the footer (#267). F-label and the free tools are the
+// site's two main destinations, so both get their own item. ctaId marks the
+// links counted as `mix_cta_click` (surface `header`), as in the footer.
 const navItems = [
-  { to: '/', label: 'Home' },
-  { to: '/service/', label: 'Service' },
-  { to: '/articles/', label: 'Articles' },
-  { to: '/contact/', label: 'Contact' },
+  { to: '/', label: 'ホーム' },
+  { to: '/service/', label: 'サービス' },
+  { to: '/service/f-label/', label: 'Fラベル', ctaId: 'header_flabel' },
+  { to: '/tools/', label: '無料ツール', ctaId: 'header_tools' },
+  { to: '/articles/', label: '記事' },
+  { to: '/contact/', label: 'お問い合わせ', ctaId: 'header_contact' },
 ]
 
+// The item for the current page is the longest matching path, so the F-label
+// pages mark Fラベル, not サービス as well. Pages outside these sections
+// (運営者情報, the privacy policy) mark none; their breadcrumbs say where
+// they are.
 const pathname = Astro.url.pathname
-const isActive = (to: string) =>
-  to === '/' ? pathname === '/' : pathname.startsWith(to)
+const current = navItems
+  .filter((item) =>
+    item.to === '/' ? pathname === '/' : pathname.startsWith(item.to),
+  )
+  .sort((a, b) => b.to.length - a.to.length)[0]
+const currentValue = (to: string) =>
+  current?.to !== to ? undefined : pathname === to ? 'page' : 'true'
 ---
 
 <header class={styles.header} data-header>
@@ -65,12 +79,15 @@ const isActive = (to: string) =>
       </svg>
     </button>
 
-    <nav id="site-nav" class={styles.nav} data-nav>
+    <nav id="site-nav" class={styles.nav} aria-label="メイン" data-nav>
       {navItems.map((item) => (
         <a
           href={item.to}
-          class={`${styles.navLink} ${isActive(item.to) ? styles.navLinkActive : ''}`}
-          aria-current={isActive(item.to) ? 'page' : undefined}
+          class={`${styles.navLink} ${current?.to === item.to ? styles.navLinkActive : ''}`}
+          aria-current={currentValue(item.to)}
+          data-track-event={item.ctaId ? 'mix_cta_click' : undefined}
+          data-track-surface={item.ctaId ? 'header' : undefined}
+          data-track-cta-id={item.ctaId}
         >
           {item.label}
         </a>
@@ -78,6 +95,44 @@ const isActive = (to: string) =>
     </nav>
   </div>
 </header>
+
+<!-- Without JavaScript the menu button cannot open the menu, so on phones the
+     links are shown as a row under the logo instead (#267). The CSS module
+     class names are hashed, so this targets ids and data attributes. -->
+<noscript>
+  <style is:inline>
+    @media (max-width: 768px) {
+      [data-header] {
+        position: relative;
+      }
+      [data-header] > div {
+        flex-wrap: wrap;
+        height: auto;
+        min-height: 72px;
+        padding-top: 12px;
+        padding-bottom: 12px;
+      }
+      [data-menu-btn] {
+        display: none !important;
+      }
+      #site-nav {
+        position: static;
+        flex-direction: row;
+        flex-wrap: wrap;
+        gap: 8px 20px;
+        width: 100%;
+        padding: 0;
+        background: none;
+        backdrop-filter: none;
+        transform: none;
+        visibility: visible;
+      }
+      #site-nav a {
+        font-size: 0.95rem;
+      }
+    }
+  </style>
+</noscript>
 
 <style>
   .icon-close {
@@ -100,6 +155,8 @@ const isActive = (to: string) =>
     const setOpen = (open) => {
       btn.setAttribute('aria-expanded', String(open))
       nav.classList.toggle(navOpenClass, open)
+      // The page behind the open menu must not scroll (#267).
+      document.documentElement.style.overflow = open ? 'hidden' : ''
     }
 
     btn.addEventListener('click', () => {

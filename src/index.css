@@ -150,6 +150,42 @@ img {
   background: white;
 }
 
+/* Skip link: off-screen until focused, then above the fixed header. */
+.skip-link {
+  position: fixed;
+  top: 8px;
+  left: 8px;
+  z-index: 200;
+  padding: 10px 16px;
+  border-radius: 8px;
+  background: var(--color-white);
+  color: var(--color-accent-text);
+  font-weight: 700;
+  text-decoration: underline;
+  transform: translateY(-200%);
+}
+
+.skip-link:focus {
+  transform: none;
+  outline: 2px solid var(--color-accent-text);
+  outline-offset: 2px;
+}
+
+/* The skip link focuses <main>, which is not interactive: no ring there. */
+main:focus {
+  outline: none;
+}
+
+/* Print the page content only: the fixed header would repeat on every
+   printed page, and the footer is site navigation (#267). */
+@media print {
+  [data-header],
+  body > footer,
+  .skip-link {
+    display: none !important;
+  }
+}
+
 /* Scroll Reveal: content is visible by default. The reveal script in
    Layout.astro marks only elements that start below the viewport as pending,
    so nothing stays hidden when JavaScript fails or motion is reduced. */
