@@ -45,6 +45,7 @@ import { trackEvent } from '../../lib/analytics'
 import type { Tone } from './common/Badge'
 import { createFormParts, type Option } from './common/FormParts'
 import { createSourceLinks } from './common/SourceLinks'
+import { createTextField } from './common/TextField'
 import { isoTodayInJapan } from './common/today'
 // Shares the other tools' look (common/Tool.module.css) and the text fields
 // of the recipe input.
@@ -54,8 +55,10 @@ import styles from './PackagingLedger.module.css'
 
 const TOOL_ID = 'packaging_pl_ledger'
 
-const { fid, Question, Radios, TextField } = createFormParts('pl')
+const { fid, Question, Radios } = createFormParts('pl')
+const TextField = createTextField(fid)
 const SourceLinks = createSourceLinks(SOURCES)
+
 // Bump the version when the stored shape changes incompatibly; parseStored
 // already tolerates added or missing fields.
 const STORAGE_KEY = 'mix-juice:packaging-pl-ledger:v1'

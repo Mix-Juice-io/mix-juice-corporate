@@ -29,6 +29,7 @@ import { trackEvent } from '../../lib/analytics'
 import { Badge, type Tone } from './common/Badge'
 import { createFormParts, type Option } from './common/FormParts'
 import { createSourceLinks } from './common/SourceLinks'
+import { createTextField } from './common/TextField'
 import { todayInJapan } from './common/today'
 import { useSettled } from './useSettled'
 // Shares the other tools' look (common/Tool.module.css) and the text fields
@@ -39,7 +40,8 @@ import styles from './ExpiryRecord.module.css'
 
 const TOOL_ID = 'expiry_date_record'
 
-const { fid, Question, Radios, TextField } = createFormParts('er')
+const { fid, Question, Radios } = createFormParts('er')
+const TextField = createTextField(fid)
 const SourceLinks = createSourceLinks(SOURCES)
 
 const EXEMPTION_OPTIONS: Option<Exemption>[] = [

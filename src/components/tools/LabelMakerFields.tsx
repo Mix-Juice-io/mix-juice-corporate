@@ -3,10 +3,12 @@
 import { SOURCES } from '../../lib/label-maker/sources'
 import { createFormParts } from './common/FormParts'
 import { createSourceLinks } from './common/SourceLinks'
+import { createTextField } from './common/TextField'
 
 export type { Option } from './common/FormParts'
 
-export const { fid, Question, Radios, Checkbox, TextField } =
-  createFormParts('lm')
+export const { fid, Question, Radios, Checkbox } = createFormParts('lm')
+
+export const TextField = createTextField(fid)
 
 export const SourceLinks = createSourceLinks(SOURCES)
