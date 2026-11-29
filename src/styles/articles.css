@@ -73,9 +73,28 @@
 }
 
 .art-desc {
+  max-width: 760px;
   font-size: 0.98rem;
   line-height: 1.8;
   color: var(--color-text-light);
+}
+
+/* The hero lines up with the content below it, not with the page edge
+   (#272): 760px like .art-body and the tool cards. The two index pages set
+   their own width. Two classes, so these beat .container whichever
+   stylesheet loads first. */
+.art-hero > .container {
+  max-width: calc(760px + 48px);
+}
+
+/* /articles/: the topic lists (.container.art-index). */
+.art-hero.art-hero-index > .container {
+  max-width: 1000px;
+}
+
+/* /tools/: the card grid (.art-grid, 1000px inside the padding). */
+.art-hero.art-hero-grid > .container {
+  max-width: calc(1000px + 48px);
 }
 
 .art-content {
@@ -408,12 +427,6 @@
 }
 
 @media (max-width: 600px) {
-  .art-jump {
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    padding-bottom: 6px;
-  }
-
   .art-index {
     gap: 44px;
   }
@@ -509,6 +522,35 @@ a.art-detail-cat:hover {
 
 .art-body li {
   margin: 6px 0;
+}
+
+/* Markdown checklists (- [ ]) are lists to check against, not a form: the
+   bullet goes, and the greyed-out disabled checkbox is drawn as a plain box
+   (#272). They stay disabled because nothing would save the ticks. */
+.art-body ul.contains-task-list {
+  list-style: none;
+  padding-left: 0;
+}
+
+.art-body .task-list-item label {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.art-body .task-list-item input[type='checkbox'] {
+  appearance: none;
+  flex-shrink: 0;
+  /* Form controls do not inherit the text size; the em values below are
+     meant to follow the list text. */
+  font-size: inherit;
+  width: 1.1em;
+  height: 1.1em;
+  /* Centers the box on the first line (line-height 1.9). */
+  margin-top: 0.4em;
+  border: 2px solid var(--color-field-border);
+  border-radius: 4px;
+  background: var(--color-white);
 }
 
 .art-body a {
@@ -661,12 +703,15 @@ a.art-detail-cat:hover {
 .art-back {
   display: block;
   max-width: 760px;
-  margin: 28px auto 0;
+  margin: 18px auto 0;
 }
 
+/* A 44px tall target (#272); the smaller top margin keeps the text where it
+   was. */
 .art-back a {
   display: inline-flex;
   align-items: center;
+  min-height: 44px;
   gap: 6px;
   font-size: 0.88rem;
   font-weight: 600;
@@ -677,7 +722,7 @@ a.art-detail-cat:hover {
 .art-crumbs {
   font-size: 0.78rem;
   color: var(--color-text-muted);
-  margin-bottom: 18px;
+  margin-bottom: 14px;
 }
 
 .art-crumbs ol {
@@ -696,7 +741,12 @@ a.art-detail-cat:hover {
   gap: 8px;
 }
 
+/* At least 24px tall (WCAG 2.5.8, #272). The trail's bottom margin is 4px
+   smaller to make up for it. */
 .art-crumbs a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
   color: var(--color-text-light);
 }
 
