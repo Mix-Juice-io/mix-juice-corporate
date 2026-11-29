@@ -1,6 +1,6 @@
 /* Salt equivalent converter. Cards, questions, and choices come from
-   NutritionCheck.module.css and the fields from RecipeInput.module.css;
-   this file adds the unit suffix and the result values. */
+   common/Tool.module.css and the fields from RecipeInput.module.css; this
+   file adds the unit suffix and the result values. */
 
 /* Results update as the person types, so the form needs less space between
    questions than a submit-style tool. */

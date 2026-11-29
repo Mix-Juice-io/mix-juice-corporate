@@ -1,7 +1,7 @@
-/* Packaging positive list ledger. Cards, questions, choices, and badges come
-   from NutritionCheck.module.css, the fields from RecipeInput.module.css, and
-   labeled fields from ExpiryRecord.module.css; this file adds the ledger
-   table, the request letter, and the save controls. */
+/* Packaging positive list ledger. The shared look (cards, questions, labeled
+   fields) comes from common/Tool.module.css and the fields from
+   RecipeInput.module.css; this file adds the ledger table, the request
+   letter, and the save controls. */
 
 /* ---- Messages ---- */
 
@@ -209,10 +209,9 @@
 
 /* ---- Request letter ---- */
 
+/* Stacked like the other fields (.stack); the supplier and the reply date
+   stay one per line. */
 .requestControls {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr));
-  gap: 14px;
   margin-bottom: 18px;
 }
 

@@ -9,11 +9,10 @@ import {
 } from '../../lib/salt-equivalent/convert'
 import { trackEvent } from '../../lib/analytics'
 import { useSettled } from './useSettled'
-// Cards, questions, and choices come from the nutrition check; text fields
-// from the recipe input and the expiry record.
-import base from './NutritionCheck.module.css'
+// Shares the other tools' look (common/Tool.module.css) and the text fields
+// of the recipe input.
+import base from './common/Tool.module.css'
 import fields from './RecipeInput.module.css'
-import record from './ExpiryRecord.module.css'
 import styles from './SaltConverter.module.css'
 
 const TOOL_ID = 'salt_equivalent'
@@ -155,7 +154,7 @@ export default function SaltConverter() {
               </span>
             </div>
             {valueError && (
-              <p id="salt-value-error" className={record.fieldError}>
+              <p id="salt-value-error" className={base.fieldError}>
                 0以上の数を、半角または全角の数字で入れてください（例：236、0.6）。
               </p>
             )}
@@ -209,7 +208,7 @@ export default function SaltConverter() {
               </span>
             </div>
             {unitError && (
-              <p id="salt-unit-error" className={record.fieldError}>
+              <p id="salt-unit-error" className={base.fieldError}>
                 0より大きい数を入れてください。
               </p>
             )}

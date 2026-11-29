@@ -1,0 +1,269 @@
+---
+// The page around a free tool: breadcrumbs and hero, the tool island, the
+// explanations (default slot), the F-label box, related articles, and the
+// link back to the tool list. Each tool page keeps its own copy and SEO and
+// passes them in.
+import Breadcrumbs from '../components/Breadcrumbs.astro'
+import Layout from './Layout.astro'
+import { getPublishedArticles, formatDate } from '../lib/articles'
+import { topicName } from '../lib/article-topics'
+import { FLABEL_APP_URL } from '../lib/urls'
+import '../styles/articles.css'
+
+interface Props {
+  /** <title> without the site name. */
+  title: string
+  description: string
+  /** Short name for the breadcrumbs (and their JSON-LD). */
+  name: string
+  heading: string
+  lead: string
+  /** What the tool is based on, shown before the last checked date. */
+  basis: string
+  /** The sources' last checked date, already formatted. */
+  checkedOn: string
+  /** Sent as tool_id with the clicks on this page. */
+  toolId: string
+  howTo?: { href: string; label: string }
+  /** Shown instead of the tool when JavaScript is off. */
+  noscript: string
+  /** Articles that explain the same rules in more depth. */
+  relatedIds: string[]
+  /**
+   * The tool prints its result: everything else is marked
+   * data-print="hide". The page also imports styles/tool-print.css.
+   */
+  printable?: boolean
+}
+
+const {
+  title,
+  description,
+  name,
+  heading,
+  lead,
+  basis,
+  checkedOn,
+  toolId,
+  howTo,
+  noscript,
+  relatedIds,
+  printable = false,
+} = Astro.props
+
+const printHide = printable ? 'hide' : undefined
+
+const articles = await getPublishedArticles()
+const related = relatedIds
+  .map((id) => articles.find((a) => a.id === id))
+  .filter((a) => a !== undefined)
+
+const breadcrumbJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    {
+      '@type': 'ListItem',
+      position: 1,
+      name: 'ホーム',
+      item: new URL('/', Astro.site).href,
+    },
+    {
+      '@type': 'ListItem',
+      position: 2,
+      name: '無料ツール',
+      item: new URL('/tools/', Astro.site).href,
+    },
+    {
+      '@type': 'ListItem',
+      position: 3,
+      name,
+      item: new URL(Astro.url.pathname, Astro.site).href,
+    },
+  ],
+}
+---
+
+<Layout title={`${title} | Mix-Juice`} description={description}>
+  <script
+    type="application/ld+json"
+    set:html={JSON.stringify(breadcrumbJsonLd).replace(/</g, '\\u003c')}
+    slot="head"
+  />
+  <div class="art-page">
+    <section class="art-hero tool-hero">
+      <div class="art-hero-bg">
+        <div class="art-blob1"></div>
+        <div class="art-blob2"></div>
+      </div>
+      <div class="container">
+        <Breadcrumbs
+          items={[
+            { name: 'ホーム', href: '/' },
+            { name: '無料ツール', href: '/tools/' },
+            { name },
+          ]}
+        />
+        <p class="art-label">FREE TOOL</p>
+        <h1 class="art-title">{heading}</h1>
+        <p class="art-desc">{lead}</p>
+        <p class="tool-meta">
+          {basis} ／ 最終確認日：{checkedOn}
+        </p>
+        {howTo && (
+          <p class="tool-howto">
+            <a
+              href={howTo.href}
+              data-track-event="mix_cta_click"
+              data-track-surface="tool_hero"
+              data-track-cta-position="hero"
+              data-track-cta-id="tool_howto"
+              data-track-tool-id={toolId}
+            >
+              {howTo.label}
+            </a>
+          </p>
+        )}
+      </div>
+    </section>
+
+    <section class="art-content">
+      <div class="container">
+        <noscript>
+          <p class="tool-noscript">{noscript}</p>
+        </noscript>
+
+        {/* Clarity must not record what people type or the result built from it. */}
+        <div data-clarity-mask="True">
+          <slot name="tool" />
+        </div>
+
+        <article class="art-body tool-guide" data-print={printHide}>
+          <slot />
+        </article>
+
+        <aside
+          class="art-flabel"
+          aria-labelledby="tool-flabel-title"
+          data-print={printHide}
+        >
+          <img
+            class="art-flabel-icon"
+            src="/f-label.webp"
+            alt="Fラベル"
+            width="1200"
+            height="1200"
+            loading="lazy"
+            decoding="async"
+          />
+          <div class="art-flabel-body">
+            <p class="art-flabel-badge">Shopify App</p>
+            <h2 id="tool-flabel-title" class="art-flabel-title">
+              ネットショップの食品表示は「Fラベル」で
+            </h2>
+            <p class="art-flabel-desc">
+              原材料・添加物・アレルゲン・栄養成分をまとめて管理し、Shopifyの商品ページに食品表示を掲載できるアプリです。原材料マスターの再利用とCSVインポートで、登録・更新の手間を減らせます。
+            </p>
+            <div class="art-flabel-cta">
+              <a
+                class="btn btn-primary"
+                href={FLABEL_APP_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-describedby="new-tab-note"
+                data-track-event="mix_outbound_shopify_app,mix_cta_click"
+                data-track-surface="tool_flabel_box"
+                data-track-cta-position="tool_end"
+                data-track-cta-id="tool_flabel_install"
+                data-track-tool-id={toolId}
+              >
+                Shopifyアプリストアで見る
+              </a>
+              <a
+                class="btn btn-outline"
+                href="/service/f-label/"
+                data-track-event="mix_cta_click"
+                data-track-surface="tool_flabel_box"
+                data-track-cta-position="tool_end"
+                data-track-cta-id="tool_flabel_detail"
+                data-track-tool-id={toolId}
+              >
+                Fラベルの詳細を見る
+              </a>
+            </div>
+          </div>
+        </aside>
+
+        {related.length > 0 && (
+          <section class="art-related" data-print={printHide}>
+            <h2 class="art-related-title">関連記事</h2>
+            <div class="art-related-grid">
+              {related.map((r) => (
+                <a class="art-related-card reveal" href={`/articles/${r.id}/`}>
+                  <div class="art-card-meta">
+                    <span class="art-card-cat">{topicName(r.data.topic)}</span>
+                    <time datetime={r.data.publishDate.toISOString()}>
+                      {formatDate(r.data.publishDate)}
+                    </time>
+                  </div>
+                  <h3 class="art-related-card-title">{r.data.title}</h3>
+                  <span class="art-card-more">記事を読む →</span>
+                </a>
+              ))}
+            </div>
+          </section>
+        )}
+
+        <div class="art-back" data-print={printHide}>
+          <a href="/tools/">← 無料ツール一覧へ</a>
+        </div>
+      </div>
+    </section>
+  </div>
+</Layout>
+
+<style>
+  /* Keep words like 必要 together when the title wraps on phones (Chromium;
+     other browsers break as before). */
+  .art-title {
+    word-break: auto-phrase;
+  }
+
+  .tool-meta {
+    margin-top: 12px;
+    font-size: 0.85rem;
+    color: var(--color-text-muted);
+  }
+
+  .tool-howto {
+    margin-top: 10px;
+    font-size: 0.95rem;
+    font-weight: 700;
+  }
+
+  .tool-howto a {
+    color: var(--color-accent-text);
+  }
+
+  .tool-noscript {
+    max-width: 760px;
+    margin: 0 auto 20px;
+    padding: 14px 18px;
+    border: 1px solid var(--color-primary);
+    border-radius: var(--radius-md);
+    background: #fff6f1;
+    color: var(--color-text);
+  }
+
+  .tool-guide {
+    margin-top: 32px;
+  }
+
+  /* Articles open with a table of contents; here the first block is a
+     heading, so drop its top margin to match the card padding. The heading
+     comes from the page's slot, so it carries the page's scope, not this
+     one's. */
+  .tool-guide > :global(h2:first-child) {
+    margin-top: 0;
+  }
+</style>

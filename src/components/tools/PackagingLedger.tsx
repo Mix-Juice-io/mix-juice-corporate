@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import {
   CircleAlert,
   Download,
@@ -40,26 +40,28 @@ import {
   toCsv,
   type CsvImport,
 } from '../../lib/packaging-ledger/csv'
-import { SOURCES, type SourceId } from '../../lib/packaging-ledger/sources'
+import { SOURCES } from '../../lib/packaging-ledger/sources'
 import { trackEvent } from '../../lib/analytics'
-// Shares the other tools' look: cards, questions, and choices from the
-// nutrition check, text fields from the recipe input, labeled fields and the
-// printable sheet from the expiry record.
-import base from './NutritionCheck.module.css'
+import type { Tone } from './common/Badge'
+import { createFormParts, type Option } from './common/FormParts'
+import { createSourceLinks } from './common/SourceLinks'
+import { createTextField } from './common/TextField'
+import { isoTodayInJapan } from './common/today'
+// Shares the other tools' look (common/Tool.module.css) and the text fields
+// of the recipe input.
+import base from './common/Tool.module.css'
 import fields from './RecipeInput.module.css'
-import record from './ExpiryRecord.module.css'
 import styles from './PackagingLedger.module.css'
 
 const TOOL_ID = 'packaging_pl_ledger'
+
+const { fid, Question, Radios } = createFormParts('pl')
+const TextField = createTextField(fid)
+const SourceLinks = createSourceLinks(SOURCES)
+
 // Bump the version when the stored shape changes incompatibly; parseStored
 // already tolerates added or missing fields.
 const STORAGE_KEY = 'mix-juice:packaging-pl-ledger:v1'
-
-interface Option<T extends string> {
-  value: T
-  label: string
-  description?: string
-}
 
 const MATERIAL_OPTIONS: Option<Material>[] = (
   Object.keys(MATERIAL_LABELS) as Material[]
@@ -82,204 +84,11 @@ const STATUS_OPTIONS: Option<Status>[] = (
   Object.keys(STATUS_LABELS) as Status[]
 ).map((value) => ({ value, label: STATUS_LABELS[value] }))
 
-type Tone = 'positive' | 'attention' | 'neutral'
-
 const STATUS_TONES: Record<Status, Tone> = {
   received: 'positive',
   requested: 'neutral',
   notRequested: 'attention',
   notApplicable: 'neutral',
-}
-
-const fid = (field: string) => `pl-${field}`
-
-/** Today in Japan as yyyy-mm-dd. */
-function todayInJapan(): string {
-  return new Intl.DateTimeFormat('en-CA', {
-    timeZone: 'Asia/Tokyo',
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-  }).format(new Date())
-}
-
-function SourceLinks({ ids }: { ids: SourceId[] }) {
-  if (ids.length === 0) return null
-  return (
-    <p className={base.sources}>
-      根拠：
-      {ids.map((id, i) => (
-        <span key={id}>
-          {i > 0 && '、'}
-          <a
-            href={SOURCES[id].url}
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-describedby="new-tab-note"
-          >
-            {SOURCES[id].title}
-          </a>
-        </span>
-      ))}
-    </p>
-  )
-}
-
-function Question({
-  field,
-  number,
-  title,
-  hint,
-  error,
-  children,
-}: {
-  field: string
-  number?: number
-  title: ReactNode
-  hint?: ReactNode
-  error?: string
-  children: ReactNode
-}) {
-  const hintId = `${fid(field)}-hint`
-  const errorId = `${fid(field)}-error`
-  const describedBy = [hint ? hintId : '', error ? errorId : '']
-    .filter(Boolean)
-    .join(' ')
-  const numbered = number !== undefined
-  return (
-    <fieldset
-      id={fid(field)}
-      className={numbered ? base.question : `${base.question} ${record.sub}`}
-      data-error={error ? true : undefined}
-      aria-describedby={describedBy || undefined}
-    >
-      <legend className={base.legend}>
-        {numbered && <span className={base.number}>{number}</span>}
-        <span>{title}</span>
-      </legend>
-      {hint && (
-        <div id={hintId} className={numbered ? base.hint : record.subHint}>
-          {hint}
-        </div>
-      )}
-      {error && (
-        <p id={errorId} className={numbered ? base.errorText : record.subError}>
-          {error}
-        </p>
-      )}
-      {children}
-    </fieldset>
-  )
-}
-
-function Radios<T extends string>({
-  field,
-  options,
-  value,
-  onChange,
-}: {
-  field: string
-  options: Option<T>[]
-  value: T | ''
-  onChange: (value: T) => void
-}) {
-  return (
-    <div className={base.choices}>
-      {options.map((option) => {
-        const id = `${fid(field)}-${option.value}`
-        const descId = option.description ? `${id}-desc` : undefined
-        return (
-          <label key={option.value} htmlFor={id} className={base.choice}>
-            <input
-              id={id}
-              type="radio"
-              name={fid(field)}
-              value={option.value}
-              checked={value === option.value}
-              onChange={() => onChange(option.value)}
-              aria-labelledby={`${id}-label`}
-              aria-describedby={descId}
-            />
-            <span className={base.choiceText}>
-              <span id={`${id}-label`} className={base.choiceLabel}>
-                {option.label}
-              </span>
-              {option.description && (
-                <span id={descId} className={base.choiceDesc}>
-                  {option.description}
-                </span>
-              )}
-            </span>
-          </label>
-        )
-      })}
-    </div>
-  )
-}
-
-/** A labeled single-line or multi-line text field. */
-function TextField({
-  field,
-  label,
-  value,
-  onChange,
-  placeholder,
-  optional = false,
-  error,
-  type = 'text',
-  multiline = false,
-  list,
-  autoComplete = 'off',
-}: {
-  field: string
-  label: string
-  value: string
-  onChange: (value: string) => void
-  placeholder?: string
-  optional?: boolean
-  error?: string
-  type?: 'text' | 'date'
-  multiline?: boolean
-  list?: string
-  autoComplete?: string
-}) {
-  const id = fid(field)
-  const props = {
-    id,
-    className: `${fields.field} ${multiline ? record.textarea : ''}`,
-    value,
-    placeholder,
-    'aria-invalid': error ? true : undefined,
-    'aria-describedby': error ? `${id}-error` : undefined,
-  }
-  return (
-    <div className={record.textField}>
-      <label htmlFor={id} className={record.fieldLabel}>
-        {label}
-        {optional && <span className={base.optional}>（任意）</span>}
-      </label>
-      {multiline ? (
-        <textarea
-          {...props}
-          rows={2}
-          onChange={(e) => onChange(e.target.value)}
-        />
-      ) : (
-        <input
-          {...props}
-          type={type}
-          list={list}
-          autoComplete={autoComplete}
-          onChange={(e) => onChange(e.target.value)}
-        />
-      )}
-      {error && (
-        <p id={`${id}-error`} className={record.fieldError}>
-          {error}
-        </p>
-      )}
-    </div>
-  )
 }
 
 type PrintTarget = 'ledger' | 'request'
@@ -320,7 +129,7 @@ export default function PackagingLedger() {
   const [focusErrors, setFocusErrors] = useState(false)
 
   useEffect(() => {
-    setToday(todayInJapan())
+    setToday(isoTodayInJapan())
     try {
       const saved = parseStored(window.localStorage.getItem(STORAGE_KEY))
       if (saved) setLedger(saved)
@@ -558,7 +367,7 @@ export default function PackagingLedger() {
         <p className={base.lead}>
           台帳と依頼文に印刷します。入力した内容は、このブラウザにだけ保存し、外部には送りません。
         </p>
-        <div className={record.stack}>
+        <div className={base.stack}>
           <TextField
             field="businessName"
             label="事業者名（店名・会社名）"
@@ -624,7 +433,7 @@ export default function PackagingLedger() {
         )}
 
         <Question number={1} field="what" title="どの資材ですか">
-          <div className={record.stack}>
+          <div className={base.stack}>
             <TextField
               field="name"
               label="品名"
@@ -708,11 +517,11 @@ export default function PackagingLedger() {
             value={draft.status}
             onChange={(status) => updateDraft({ status })}
           />
-          <div className={record.stack}>
+          <div className={base.stack}>
             {draft.status === 'received' && (
               <>
-                <div className={record.textField}>
-                  <label htmlFor={fid('docType')} className={record.fieldLabel}>
+                <div className={base.textField}>
+                  <label htmlFor={fid('docType')} className={base.fieldLabel}>
                     受け取った書類の種類
                   </label>
                   <select
@@ -737,7 +546,7 @@ export default function PackagingLedger() {
                   {errorOf('docType') && (
                     <p
                       id={`${fid('docType')}-error`}
-                      className={record.fieldError}
+                      className={base.fieldError}
                     >
                       {errorOf('docType')}
                     </p>
@@ -941,13 +750,13 @@ export default function PackagingLedger() {
         ) : (
           <>
             <div
-              className={`${record.stack} ${styles.requestControls}`}
+              className={`${base.stack} ${styles.requestControls}`}
               data-print="hide"
             >
-              <div className={record.textField}>
+              <div className={base.textField}>
                 <label
                   htmlFor={fid('requestSupplier')}
-                  className={record.fieldLabel}
+                  className={base.fieldLabel}
                 >
                   仕入先
                 </label>
@@ -1292,7 +1101,7 @@ function RequestLetter({
         )}
       </ul>
       <p className={styles.letterCenter}>記</p>
-      <div className={record.sheetWrap}>
+      <div className={base.sheetWrap}>
         <table className={styles.letterTable}>
           <thead>
             <tr>

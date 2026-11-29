@@ -1,0 +1,22 @@
+/* Printing a free tool prints only its result (the record, label, or
+   ledger): the site chrome, form, and explanations are marked
+   data-print="hide" (ToolLayout's printable) or are the shared header and
+   footer. Imported by the tool pages that print. The build may place this
+   file before the site's own body and .art-page styles, so every rule here
+   is !important. */
+@media print {
+  body > header,
+  body > footer,
+  .art-hero,
+  [data-print='hide'] {
+    display: none !important;
+  }
+
+  body {
+    background: #fff !important;
+  }
+
+  .art-page {
+    padding-top: 0 !important;
+  }
+}
