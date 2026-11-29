@@ -828,7 +828,7 @@ export default function ExpiryRecord() {
         <div className={base.actions}>
           <button
             type="submit"
-            className={`btn btn-primary ${base.submit}`}
+            className="btn btn-primary"
             disabled={!hydrated}
           >
             記録票を作る

@@ -805,11 +805,7 @@ export default function PackagingLedger() {
         </Question>
 
         <div className={base.actions}>
-          <button
-            type="submit"
-            className={`btn btn-primary ${base.submit}`}
-            disabled={!loaded}
-          >
+          <button type="submit" className="btn btn-primary" disabled={!loaded}>
             {editingId ? (
               '変更を保存する'
             ) : (

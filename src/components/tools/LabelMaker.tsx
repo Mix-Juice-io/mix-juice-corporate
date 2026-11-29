@@ -593,7 +593,7 @@ export default function LabelMaker() {
         <div className={base.actions}>
           <button
             type="submit"
-            className={`btn btn-primary ${base.submit}`}
+            className="btn btn-primary"
             disabled={!hydrated}
           >
             表示を作る

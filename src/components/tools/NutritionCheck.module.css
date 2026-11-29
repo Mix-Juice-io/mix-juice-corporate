@@ -219,12 +219,6 @@
   gap: 16px;
 }
 
-.submit:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
-  transform: none;
-}
-
 .staleNote {
   font-size: 0.88rem;
   font-weight: 600;

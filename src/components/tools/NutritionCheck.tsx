@@ -565,7 +565,7 @@ export default function NutritionCheck() {
         <div className={styles.actions}>
           <button
             type="submit"
-            className={`btn btn-primary ${styles.submit}`}
+            className="btn btn-primary"
             disabled={!hydrated}
           >
             結果を見る
