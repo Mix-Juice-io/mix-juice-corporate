@@ -14,7 +14,6 @@ import {
   type Label,
   type Role,
 } from '../../lib/label-maker/rules'
-import { findExample } from '../../lib/label-maker/examples'
 import { currentTargets } from '../../lib/recipe/recipe'
 import { FLABEL_APP_URL } from '../../lib/urls'
 import { trackEvent } from '../../lib/analytics'
@@ -151,15 +150,27 @@ export default function LabelMaker() {
 
   // The food examples link here with ?example=<id> to start from their
   // recipe. Read it after hydration so the server-rendered form matches.
+  // The example data is fetched only then, so other visitors do not download
+  // it (#277). If they have started typing by the time it arrives, their
+  // input wins.
   const [loadedExample, setLoadedExample] = useState<string | null>(null)
   useEffect(() => {
     setHydrated(true)
-    const example = findExample(
-      new URLSearchParams(window.location.search).get('example'),
-    )
-    if (!example) return
-    setDraft(example.draft)
-    setLoadedExample(example.food)
+    const id = new URLSearchParams(window.location.search).get('example')
+    if (!id) return
+    let cancelled = false
+    import('../../lib/label-maker/examples')
+      .then(({ findExample }) => {
+        const example = findExample(id)
+        if (cancelled || started.current || !example) return
+        setDraft(example.draft)
+        setLoadedExample(example.food)
+      })
+      // A failed download leaves the empty form, as an unknown id does.
+      .catch(() => {})
+    return () => {
+      cancelled = true
+    }
   }, [])
 
   // Move focus after the error summary or result has rendered, and bring its
