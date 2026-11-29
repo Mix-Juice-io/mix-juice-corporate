@@ -72,16 +72,20 @@
   font-size: 1rem;
   color: var(--color-text);
   background: var(--color-white);
-  transition:
-    border-color 0.3s ease,
-    box-shadow 0.3s ease;
-  outline: none;
+  transition: border-color 0.3s ease;
 }
 
 .input:focus,
 .textarea:focus {
   border-color: var(--color-accent-text);
-  box-shadow: 0 0 0 3px rgba(173, 62, 11, 0.25);
+}
+
+/* An outline, not a box-shadow, so the ring stays visible in Windows
+   high-contrast mode and on fields in the error state. */
+.input:focus-visible,
+.textarea:focus-visible {
+  outline: 2px solid var(--color-accent-text);
+  outline-offset: 2px;
 }
 
 .input::placeholder,
@@ -99,8 +103,9 @@
   margin-top: 6px;
 }
 
+/* Dimmed like every disabled .btn (index.css); the cursor says the form is
+   still loading or sending rather than unavailable. */
 .submitBtn:disabled {
-  opacity: 0.7;
   cursor: progress;
 }
 
@@ -139,6 +144,11 @@
 .input[aria-invalid='true'],
 .textarea[aria-invalid='true'] {
   border-color: #b3261e;
+}
+
+.input[aria-invalid='true']:focus-visible,
+.textarea[aria-invalid='true']:focus-visible {
+  outline-color: #b3261e;
 }
 
 .fieldError {

@@ -132,6 +132,24 @@ img {
   background: var(--color-primary-light);
 }
 
+/* A disabled button must not look pressable: dimmed, no shadow, and no hover
+   lift or tint. Disabled controls are exempt from the WCAG contrast minimum. */
+.btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  box-shadow: none;
+  transform: none;
+}
+
+.btn-primary:disabled:hover {
+  box-shadow: none;
+  transform: none;
+}
+
+.btn-outline:disabled:hover {
+  background: white;
+}
+
 /* Scroll Reveal: content is visible by default. The reveal script in
    Layout.astro marks only elements that start below the viewport as pending,
    so nothing stays hidden when JavaScript fails or motion is reduced. */
