@@ -1,11 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
-import {
-  CircleAlert,
-  CircleCheck,
-  CircleQuestionMark,
-  Printer,
-  RotateCcw,
-} from 'lucide-react'
+import { Printer, RotateCcw } from 'lucide-react'
 import {
   evaluate,
   missingAnswers,
@@ -16,17 +10,15 @@ import {
   type PackagingStatus,
   type ProductTrait,
 } from '../../lib/nutrition-check/rules'
-import { SOURCES, type SourceId } from '../../lib/nutrition-check/sources'
+import { SOURCES } from '../../lib/nutrition-check/sources'
 import { trackEvent } from '../../lib/analytics'
-import styles from './NutritionCheck.module.css'
+import { Badge, type Tone } from './common/Badge'
+import { createFormParts, labelOf, type Option } from './common/FormParts'
+import { createSourceLinks } from './common/SourceLinks'
+import { todayInJapan } from './common/today'
+import base from './common/Tool.module.css'
 
 const TOOL_ID = 'nutrition_labeling_check'
-
-interface Option<T extends string> {
-  value: T
-  label: string
-  description?: string
-}
 
 const CHANNEL_OPTIONS: Option<Channel>[] = [
   {
@@ -123,8 +115,6 @@ const CHANNEL_HEADINGS: Record<Channel, string> = {
   wholesaleSmall: '小規模な事業者に卸す分',
 }
 
-type Tone = 'positive' | 'attention' | 'neutral'
-
 const NUTRITION_BADGES: Record<NutritionStatus, { label: string; tone: Tone }> =
   {
     required: { label: '表示が必要', tone: 'attention' },
@@ -141,25 +131,57 @@ const PACKAGING_BADGES: Record<PackagingStatus, { label: string; tone: Tone }> =
     check: { label: '要確認', tone: 'neutral' },
   }
 
-const TONE_ICONS: Record<Tone, typeof CircleCheck> = {
-  positive: CircleCheck,
-  attention: CircleAlert,
-  neutral: CircleQuestionMark,
+const parts = createFormParts('nc')
+const SourceLinks = createSourceLinks(SOURCES)
+
+const qid = (key: keyof Answers) => parts.fid(`q-${key}`)
+
+/** A question of this check, titled and checked by its answer key. */
+function Question({
+  name,
+  optional = false,
+  error,
+  ...rest
+}: {
+  name: keyof Answers
+  number: number
+  hint?: ReactNode
+  optional?: boolean
+  error: boolean
+  children: ReactNode
+}) {
+  return (
+    <parts.Question
+      field={`q-${name}`}
+      title={
+        <>
+          {QUESTION_TITLES[name]}
+          {optional && <span className={base.optional}>（任意）</span>}
+        </>
+      }
+      error={
+        !error
+          ? undefined
+          : name === 'channels'
+            ? '売り方を1つ以上選んでください。'
+            : '1つ選んでください。'
+      }
+      {...rest}
+    />
+  )
 }
 
-const qid = (key: keyof Answers) => `nc-q-${key}`
-
-function todayInJapan(): string {
-  return new Intl.DateTimeFormat('ja-JP', {
-    timeZone: 'Asia/Tokyo',
-    year: 'numeric',
-    month: 'long',
-    day: 'numeric',
-  }).format(new Date())
-}
-
-function labelOf<T extends string>(options: Option<T>[], value: T): string {
-  return options.find((o) => o.value === value)?.label ?? value
+function Choices<T extends string>({
+  name,
+  ...rest
+}: {
+  name: keyof Answers
+  type: 'radio' | 'checkbox'
+  options: Option<T>[]
+  selected: T[]
+  onToggle: (value: T, checked: boolean) => void
+}) {
+  return <parts.Choices field={`q-${name}`} {...rest} />
 }
 
 // Compare answers ignoring the order in which checkboxes were ticked.
@@ -171,138 +193,6 @@ function sameAnswers(a: Answers, b: Draft): boolean {
       traits: [...(d.traits ?? [])].sort(),
     })
   return norm(a) === norm({ ...a, ...b })
-}
-
-function Badge({ label, tone }: { label: string; tone: Tone }) {
-  const Icon = TONE_ICONS[tone]
-  return (
-    <span className={styles.badge} data-tone={tone}>
-      <Icon size={16} aria-hidden="true" />
-      {label}
-    </span>
-  )
-}
-
-function SourceLinks({ ids }: { ids: SourceId[] }) {
-  return (
-    <p className={styles.sources}>
-      根拠：
-      {ids.map((id, i) => (
-        <span key={id}>
-          {i > 0 && '、'}
-          <a
-            href={SOURCES[id].url}
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-describedby="new-tab-note"
-          >
-            {SOURCES[id].title}
-          </a>
-        </span>
-      ))}
-    </p>
-  )
-}
-
-function Question({
-  name,
-  number,
-  hint,
-  optional = false,
-  error,
-  children,
-}: {
-  name: keyof Answers
-  number: number
-  hint?: ReactNode
-  optional?: boolean
-  error: boolean
-  children: ReactNode
-}) {
-  const hintId = `${qid(name)}-hint`
-  const errorId = `${qid(name)}-error`
-  const describedBy = [hint ? hintId : '', error ? errorId : '']
-    .filter(Boolean)
-    .join(' ')
-  return (
-    <fieldset
-      id={qid(name)}
-      className={styles.question}
-      data-error={error || undefined}
-      aria-describedby={describedBy || undefined}
-    >
-      <legend className={styles.legend}>
-        <span className={styles.number}>{number}</span>
-        {/* One flex item, so "（任意）" wraps with the title text. */}
-        <span>
-          {QUESTION_TITLES[name]}
-          {optional && <span className={styles.optional}>（任意）</span>}
-        </span>
-      </legend>
-      {hint && (
-        <p id={hintId} className={styles.hint}>
-          {hint}
-        </p>
-      )}
-      {error && (
-        <p id={errorId} className={styles.errorText}>
-          {name === 'channels'
-            ? '売り方を1つ以上選んでください。'
-            : '1つ選んでください。'}
-        </p>
-      )}
-      {children}
-    </fieldset>
-  )
-}
-
-function Choices<T extends string>({
-  name,
-  type,
-  options,
-  selected,
-  onToggle,
-}: {
-  name: keyof Answers
-  type: 'radio' | 'checkbox'
-  options: Option<T>[]
-  selected: T[]
-  onToggle: (value: T, checked: boolean) => void
-}) {
-  return (
-    <div className={styles.choices}>
-      {options.map((option) => {
-        const id = `${qid(name)}-${option.value}`
-        const descId = option.description ? `${id}-desc` : undefined
-        // The whole card is the click target, but only the label text names
-        // the control; the description is read once, as its description.
-        return (
-          <label key={option.value} htmlFor={id} className={styles.choice}>
-            <input
-              id={id}
-              type={type}
-              name={name}
-              value={option.value}
-              checked={selected.includes(option.value)}
-              onChange={(e) => onToggle(option.value, e.target.checked)}
-              aria-labelledby={`${id}-label`}
-              aria-describedby={descId}
-            />
-            <span className={styles.choiceText}>
-              <span id={`${id}-label`} className={styles.choiceLabel}>
-                {option.label}
-              </span>
-              {option.description && (
-                <span id={descId} className={styles.choiceDesc}>
-                  {option.description}
-                </span>
-              )}
-            </span>
-          </label>
-        )
-      })}
-    </div>
-  )
 }
 
 type Draft = Partial<Answers>
@@ -400,21 +290,21 @@ export default function NutritionCheck() {
   const error = (key: keyof Answers) => missing.includes(key)
 
   return (
-    <div className={styles.tool}>
+    <div className={base.tool}>
       <form
         ref={formRef}
-        className={`${styles.card} ${styles.form}`}
+        className={`${base.card} ${base.form}`}
         onSubmit={handleSubmit}
         noValidate
         data-print="hide"
         aria-labelledby="nc-form-title"
       >
         <div>
-          <p className={styles.eyebrow}>CHECK</p>
-          <h2 id="nc-form-title" className={styles.formTitle}>
+          <p className={base.eyebrow}>CHECK</p>
+          <h2 id="nc-form-title" className={base.formTitle}>
             7つの質問に答えてください
           </h2>
-          <p className={styles.lead}>
+          <p className={base.lead}>
             商品ごとに結果が変わることがあります。代表的な商品を1つ思い浮かべて答えてください。回答は送信も保存もしません。
           </p>
         </div>
@@ -422,11 +312,11 @@ export default function NutritionCheck() {
         {missing.length > 0 && (
           <div
             ref={errorSummaryRef}
-            className={styles.errorSummary}
+            className={base.errorSummary}
             role="alert"
             tabIndex={-1}
           >
-            <p className={styles.errorSummaryTitle}>
+            <p className={base.errorSummaryTitle}>
               まだ答えていない質問があります
             </p>
             <ul>
@@ -562,7 +452,7 @@ export default function NutritionCheck() {
           />
         </Question>
 
-        <div className={styles.actions}>
+        <div className={base.actions}>
           <button
             type="submit"
             className="btn btn-primary"
@@ -571,7 +461,7 @@ export default function NutritionCheck() {
             結果を見る
           </button>
           {/* Always in the page, so the note is read when it appears. */}
-          <p className={styles.staleNote} role="status">
+          <p className={base.staleNote} role="status">
             {stale &&
               '回答を変更しました。「結果を見る」を押すと、結果を更新します。'}
           </p>
@@ -613,51 +503,51 @@ function Result({
 }) {
   const packagingBadge = PACKAGING_BADGES[result.packaging.status]
   return (
-    <section className={styles.card} aria-labelledby="nc-result-title">
-      <p className={styles.printOnly}>
+    <section className={base.card} aria-labelledby="nc-result-title">
+      <p className={base.printOnly}>
         栄養成分表示の要否チェック（https://mix-juice.io/tools/nutrition-labeling-check/）
       </p>
-      <p className={styles.eyebrow}>RESULT</p>
+      <p className={base.eyebrow}>RESULT</p>
       <h2
         id="nc-result-title"
         ref={titleRef}
         tabIndex={-1}
-        className={styles.formTitle}
+        className={base.formTitle}
       >
         判定結果
       </h2>
       {stale && (
-        <p className={styles.staleBanner}>
+        <p className={base.staleBanner}>
           回答を変更したため、この結果は変更前の回答にもとづいています。
         </p>
       )}
-      <p className={styles.lead}>
+      <p className={base.lead}>
         判定日：{date}
         。この結果は目安です。最終的な判断は、管轄の保健所や消費者庁、税務署などにご確認ください。
       </p>
 
-      <div className={styles.block}>
-        <h3 className={styles.blockTitle}>栄養成分表示</h3>
-        <p className={styles.smallLine}>
+      <div className={base.block}>
+        <h3 className={base.blockTitle}>栄養成分表示</h3>
+        <p className={base.smallLine}>
           小規模の事業者に当たるか：<strong>{result.small.summary}</strong>
         </p>
         {result.nutrition.map((f) => {
           const badge = NUTRITION_BADGES[f.status]
           return (
-            <div key={f.channel} className={styles.finding}>
-              <div className={styles.findingHead}>
-                <h4 className={styles.findingTitle}>
+            <div key={f.channel} className={base.finding}>
+              <div className={base.findingHead}>
+                <h4 className={base.findingTitle}>
                   {CHANNEL_HEADINGS[f.channel]}
                 </h4>
                 <Badge {...badge} />
               </div>
               {f.reasons.map((r) => (
-                <p key={r} className={styles.reason}>
+                <p key={r} className={base.reason}>
                   {r}
                 </p>
               ))}
               {f.notes.length > 0 && (
-                <ul className={styles.notes}>
+                <ul className={base.notes}>
                   {f.notes.map((n) => (
                     <li key={n}>{n}</li>
                   ))}
@@ -668,8 +558,8 @@ function Result({
           )
         })}
         {needsHowTo(result) && (
-          <div className={styles.tip}>
-            <p className={styles.tipTitle}>表示するときは</p>
+          <div className={base.tip}>
+            <p className={base.tipTitle}>表示するときは</p>
             <p>
               熱量・たんぱく質・脂質・炭水化物・食塩相当量の5項目を、決められた様式で表示します。計算で求めた値なら「推定値」または「この表示値は、目安です。」と近くに書き、計算の根拠にした資料を保管します。
             </p>
@@ -678,28 +568,28 @@ function Result({
         )}
       </div>
 
-      <div className={styles.block}>
-        <h3 className={styles.blockTitle}>原材料名・アレルゲンなどの表示</h3>
+      <div className={base.block}>
+        <h3 className={base.blockTitle}>原材料名・アレルゲンなどの表示</h3>
         {result.otherLabels.map((s) => (
-          <div key={s.text} className={styles.finding}>
-            <p className={styles.reason}>{s.text}</p>
+          <div key={s.text} className={base.finding}>
+            <p className={base.reason}>{s.text}</p>
             <SourceLinks ids={s.sources} />
           </div>
         ))}
       </div>
 
-      <div className={styles.block}>
-        <div className={styles.findingHead}>
-          <h3 className={styles.blockTitle}>容器包装リサイクル法</h3>
+      <div className={base.block}>
+        <div className={base.findingHead}>
+          <h3 className={base.blockTitle}>容器包装リサイクル法</h3>
           <Badge {...packagingBadge} />
         </div>
-        <div className={styles.finding}>
+        <div className={base.finding}>
           {result.packaging.reasons.map((r) => (
-            <p key={r} className={styles.reason}>
+            <p key={r} className={base.reason}>
               {r}
             </p>
           ))}
-          <ul className={styles.notes}>
+          <ul className={base.notes}>
             {result.packaging.notes.map((n) => (
               <li key={n}>{n}</li>
             ))}
@@ -708,21 +598,21 @@ function Result({
         </div>
       </div>
 
-      <div className={styles.block}>
-        <h3 className={styles.blockTitle}>その他の制度（参考）</h3>
-        <div className={styles.finding}>
-          <h4 className={styles.findingTitle}>食品リサイクル法</h4>
-          <p className={styles.reason}>
+      <div className={base.block}>
+        <h3 className={base.blockTitle}>その他の制度（参考）</h3>
+        <div className={base.finding}>
+          <h4 className={base.findingTitle}>食品リサイクル法</h4>
+          <p className={base.reason}>
             前年度の食品廃棄物等が100トン以上なら、毎年度の定期報告が必要です。100トン未満なら報告はありませんが、国が定める基準に沿って、発生の抑制や再生利用に取り組むことが求められます。
           </p>
           <SourceLinks ids={['foodRecycling']} />
         </div>
         {result.showPlastic && (
-          <div className={styles.finding}>
-            <h4 className={styles.findingTitle}>
+          <div className={base.finding}>
+            <h4 className={base.findingTitle}>
               プラスチック製のスプーン・フォーク・ストローなど
             </h4>
-            <p className={styles.reason}>
+            <p className={base.reason}>
               小売店や飲食店などが商品と一緒に無料で渡す場合は、有料にする、必要か確認してから渡すなど、使う量を減らす取組が求められます。前年度に渡した量が5トン以上なら「多量提供事業者」です。国への報告の義務はありません。
             </p>
             <SourceLinks ids={['plastic']} />
@@ -730,9 +620,9 @@ function Result({
         )}
       </div>
 
-      <div className={styles.block}>
-        <h3 className={styles.blockTitle}>あなたの回答</h3>
-        <dl className={styles.answers}>
+      <div className={base.block}>
+        <h3 className={base.blockTitle}>あなたの回答</h3>
+        <dl className={base.answers}>
           <dt>{QUESTION_TITLES.channels}</dt>
           <dd>
             {answers.channels
@@ -758,7 +648,7 @@ function Result({
         </dl>
       </div>
 
-      <div className={styles.resultActions} data-print="hide">
+      <div className={base.resultActions} data-print="hide">
         <button
           type="button"
           className="btn btn-outline"

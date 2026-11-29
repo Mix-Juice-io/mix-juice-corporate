@@ -28,13 +28,12 @@ import {
   type Option,
 } from './LabelMakerFields'
 import LabelPrint from './LabelPrint'
+import { todayInJapan } from './common/today'
 import { useSettled } from './useSettled'
-// Shares the other tools' look: cards, questions, and choices from the
-// nutrition check, text fields from the recipe input, labeled fields and the
-// printable sheet from the expiry record.
-import base from './NutritionCheck.module.css'
+// Shares the other tools' look (common/Tool.module.css) and the text fields
+// of the recipe input.
+import base from './common/Tool.module.css'
 import fields from './RecipeInput.module.css'
-import record from './ExpiryRecord.module.css'
 import styles from './LabelMaker.module.css'
 
 const TOOL_ID = 'food_label_maker'
@@ -69,15 +68,6 @@ const ROLE_OPTIONS: Option<Role>[] = [
     description: 'ほかの事業者に製造を委託して、自社の名前で売る',
   },
 ]
-
-function todayInJapan(): string {
-  return new Intl.DateTimeFormat('ja-JP', {
-    timeZone: 'Asia/Tokyo',
-    year: 'numeric',
-    month: 'long',
-    day: 'numeric',
-  }).format(new Date())
-}
 
 // One group of allergen checkboxes (mandatory or recommended), named by its
 // legend so a screen reader announces the group with each checkbox.
@@ -359,7 +349,7 @@ export default function LabelMaker() {
             newKey={newKey}
             invalid={invalid}
           />
-          <p className={record.status} aria-live="polite">
+          <p className={base.status} aria-live="polite">
             {targetStatus}
           </p>
           {hasWater && (
@@ -394,7 +384,7 @@ export default function LabelMaker() {
               </p>
             }
           >
-            <div className={record.stack}>
+            <div className={base.stack}>
               {targets.map((t) => (
                 <TextField
                   key={t.key}
@@ -439,7 +429,7 @@ export default function LabelMaker() {
           number={targets.length > 0 ? 5 : 4}
           title="内容量と期限"
         >
-          <div className={record.stack}>
+          <div className={base.stack}>
             <TextField
               field="content"
               label="内容量"
@@ -499,7 +489,7 @@ export default function LabelMaker() {
             value={draft.role}
             onChange={(role) => update({ role })}
           />
-          <div className={`${record.stack} ${styles.maker}`}>
+          <div className={`${base.stack} ${styles.maker}`}>
             <TextField
               field="makerName"
               label="氏名または名称（個人事業者は氏名）"
@@ -565,7 +555,7 @@ export default function LabelMaker() {
             onChange={(showNutrition) => update({ showNutrition })}
           />
           {draft.showNutrition && (
-            <div className={`${record.testGrid} ${styles.nutrition}`}>
+            <div className={`${base.fieldGrid} ${styles.nutrition}`}>
               <TextField
                 field="nutritionUnit"
                 label="値の単位（〇〇当たり）"
@@ -659,8 +649,8 @@ function LabelSheet({ label }: { label: Label }) {
   const n = label.nutrition
   return (
     <>
-      <div className={record.sheetWrap}>
-        <table className={`${record.sheet} ${styles.label}`}>
+      <div className={base.sheetWrap}>
+        <table className={`${base.sheet} ${styles.label}`}>
           <caption>一括表示</caption>
           <tbody>
             {label.rows.map((r) => (
@@ -673,8 +663,8 @@ function LabelSheet({ label }: { label: Label }) {
         </table>
       </div>
       {n && (
-        <div className={record.sheetWrap}>
-          <table className={`${record.sheet} ${styles.label}`}>
+        <div className={base.sheetWrap}>
+          <table className={`${base.sheet} ${styles.label}`}>
             <caption>
               {n.heading}（{n.unit}）
             </caption>
@@ -721,7 +711,7 @@ function CopyBlock({
   const [status, setStatus] = useState('')
   return (
     <div className={styles.copyBlock}>
-      <label htmlFor={id} className={record.fieldLabel}>
+      <label htmlFor={id} className={base.fieldLabel}>
         {title}
       </label>
       <p className={styles.copyDesc}>{description}</p>

@@ -27,9 +27,8 @@ import {
   fid,
   type Option,
 } from './LabelMakerFields'
-import base from './NutritionCheck.module.css'
+import base from './common/Tool.module.css'
 import fields from './RecipeInput.module.css'
-import record from './ExpiryRecord.module.css'
 import styles from './LabelPrint.module.css'
 
 const TOOL_ID = 'food_label_maker'
@@ -489,8 +488,8 @@ export default function LabelPrint({ label }: { label: Label }) {
             </p>
           }
         >
-          <div className={record.textField}>
-            <label htmlFor="lm-print-preset" className={record.fieldLabel}>
+          <div className={base.textField}>
+            <label htmlFor="lm-print-preset" className={base.fieldLabel}>
               用紙
             </label>
             <select

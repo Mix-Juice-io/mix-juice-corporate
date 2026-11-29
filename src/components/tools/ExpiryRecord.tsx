@@ -1,13 +1,5 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react'
-import {
-  CircleAlert,
-  CircleCheck,
-  CircleQuestionMark,
-  Plus,
-  Printer,
-  RotateCcw,
-  Trash2,
-} from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
+import { Plus, Printer, RotateCcw, Trash2 } from 'lucide-react'
 import {
   checkDraft,
   emptyTest,
@@ -32,22 +24,23 @@ import {
   type TestDraft,
   type TestType,
 } from '../../lib/expiry-record/rules'
-import { SOURCES, type SourceId } from '../../lib/expiry-record/sources'
+import { SOURCES } from '../../lib/expiry-record/sources'
 import { trackEvent } from '../../lib/analytics'
+import { Badge, type Tone } from './common/Badge'
+import { createFormParts, type Option } from './common/FormParts'
+import { createSourceLinks } from './common/SourceLinks'
+import { todayInJapan } from './common/today'
 import { useSettled } from './useSettled'
-// Shares the other tools' look: cards, questions, and choices from the
-// nutrition check, text fields from the recipe input.
-import base from './NutritionCheck.module.css'
+// Shares the other tools' look (common/Tool.module.css) and the text fields
+// of the recipe input.
+import base from './common/Tool.module.css'
 import fields from './RecipeInput.module.css'
 import styles from './ExpiryRecord.module.css'
 
 const TOOL_ID = 'expiry_date_record'
 
-interface Option<T extends string> {
-  value: T
-  label: string
-  description?: string
-}
+const { fid, Question, Radios, TextField } = createFormParts('er')
+const SourceLinks = createSourceLinks(SOURCES)
 
 const EXEMPTION_OPTIONS: Option<Exemption>[] = [
   { value: 'none', label: 'どれにも当たらない' },
@@ -95,29 +88,10 @@ const MARGIN_OPTIONS: Option<Margin>[] = [
   },
 ]
 
-type Tone = 'positive' | 'attention' | 'neutral'
-
 const OUTCOME_BADGES: Record<Outcome, { label: string; tone: Tone }> = {
   omittable: { label: '省略できる', tone: 'positive' },
   notTested: { label: '試験が必要', tone: 'attention' },
   computed: { label: '記録票を作成', tone: 'positive' },
-}
-
-const TONE_ICONS: Record<Tone, typeof CircleCheck> = {
-  positive: CircleCheck,
-  attention: CircleAlert,
-  neutral: CircleQuestionMark,
-}
-
-const fid = (field: string) => `er-${field}`
-
-function todayInJapan(): string {
-  return new Intl.DateTimeFormat('ja-JP', {
-    timeZone: 'Asia/Tokyo',
-    year: 'numeric',
-    month: 'long',
-    day: 'numeric',
-  }).format(new Date())
 }
 
 function initialDraft(key: string): Draft {
@@ -139,193 +113,6 @@ function initialDraft(key: string): Draft {
     madeOn: '',
     author: '',
   }
-}
-
-function Badge({ label, tone }: { label: string; tone: Tone }) {
-  const Icon = TONE_ICONS[tone]
-  return (
-    <span className={base.badge} data-tone={tone}>
-      <Icon size={16} aria-hidden="true" />
-      {label}
-    </span>
-  )
-}
-
-function SourceLinks({ ids }: { ids: SourceId[] }) {
-  if (ids.length === 0) return null
-  return (
-    <p className={base.sources}>
-      根拠：
-      {ids.map((id, i) => (
-        <span key={id}>
-          {i > 0 && '、'}
-          <a
-            href={SOURCES[id].url}
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-describedby="new-tab-note"
-          >
-            {SOURCES[id].title}
-          </a>
-        </span>
-      ))}
-    </p>
-  )
-}
-
-function Question({
-  field,
-  number,
-  title,
-  hint,
-  error,
-  children,
-}: {
-  field: string
-  number?: number
-  title: ReactNode
-  hint?: ReactNode
-  error?: string
-  children: ReactNode
-}) {
-  const hintId = `${fid(field)}-hint`
-  const errorId = `${fid(field)}-error`
-  const describedBy = [hint ? hintId : '', error ? errorId : '']
-    .filter(Boolean)
-    .join(' ')
-  const numbered = number !== undefined
-  return (
-    <fieldset
-      id={fid(field)}
-      className={numbered ? base.question : `${base.question} ${styles.sub}`}
-      data-error={error ? true : undefined}
-      aria-describedby={describedBy || undefined}
-    >
-      <legend className={base.legend}>
-        {numbered && <span className={base.number}>{number}</span>}
-        <span>{title}</span>
-      </legend>
-      {hint && (
-        <div id={hintId} className={numbered ? base.hint : styles.subHint}>
-          {hint}
-        </div>
-      )}
-      {error && (
-        <p id={errorId} className={numbered ? base.errorText : styles.subError}>
-          {error}
-        </p>
-      )}
-      {children}
-    </fieldset>
-  )
-}
-
-function Radios<T extends string>({
-  field,
-  options,
-  value,
-  onChange,
-}: {
-  field: string
-  options: Option<T>[]
-  value: T | ''
-  onChange: (value: T) => void
-}) {
-  return (
-    <div className={base.choices}>
-      {options.map((option) => {
-        const id = `${fid(field)}-${option.value}`
-        const descId = option.description ? `${id}-desc` : undefined
-        return (
-          <label key={option.value} htmlFor={id} className={base.choice}>
-            <input
-              id={id}
-              type="radio"
-              name={fid(field)}
-              value={option.value}
-              checked={value === option.value}
-              onChange={() => onChange(option.value)}
-              aria-labelledby={`${id}-label`}
-              aria-describedby={descId}
-            />
-            <span className={base.choiceText}>
-              <span id={`${id}-label`} className={base.choiceLabel}>
-                {option.label}
-              </span>
-              {option.description && (
-                <span id={descId} className={base.choiceDesc}>
-                  {option.description}
-                </span>
-              )}
-            </span>
-          </label>
-        )
-      })}
-    </div>
-  )
-}
-
-/** A labeled single-line or multi-line text field. */
-function TextField({
-  field,
-  label,
-  value,
-  onChange,
-  placeholder,
-  optional = false,
-  error,
-  type = 'text',
-  multiline = false,
-  inputMode,
-}: {
-  field: string
-  label: string
-  value: string
-  onChange: (value: string) => void
-  placeholder?: string
-  optional?: boolean
-  error?: string
-  type?: 'text' | 'date'
-  multiline?: boolean
-  inputMode?: 'decimal'
-}) {
-  const id = fid(field)
-  const props = {
-    id,
-    className: `${fields.field} ${multiline ? styles.textarea : ''}`,
-    value,
-    placeholder,
-    'aria-invalid': error ? true : undefined,
-    'aria-describedby': error ? `${id}-error` : undefined,
-  }
-  return (
-    <div className={styles.textField}>
-      <label htmlFor={id} className={styles.fieldLabel}>
-        {label}
-        {optional && <span className={base.optional}>（任意）</span>}
-      </label>
-      {multiline ? (
-        <textarea
-          {...props}
-          rows={2}
-          onChange={(e) => onChange(e.target.value)}
-        />
-      ) : (
-        <input
-          {...props}
-          type={type}
-          inputMode={inputMode}
-          autoComplete="off"
-          onChange={(e) => onChange(e.target.value)}
-        />
-      )}
-      {error && (
-        <p id={`${id}-error`} className={styles.fieldError}>
-          {error}
-        </p>
-      )}
-    </div>
-  )
 }
 
 function TestCards({
@@ -391,9 +178,9 @@ function TestCards({
                 <Trash2 size={18} aria-hidden="true" />
               </button>
             </div>
-            <div className={styles.testGrid}>
-              <div className={styles.textField}>
-                <label htmlFor={fid(f('type'))} className={styles.fieldLabel}>
+            <div className={base.fieldGrid}>
+              <div className={base.textField}>
+                <label htmlFor={fid(f('type'))} className={base.fieldLabel}>
                   試験の種類
                 </label>
                 <select
@@ -416,10 +203,7 @@ function TestCards({
                   ))}
                 </select>
                 {typeError && (
-                  <p
-                    id={`${fid(f('type'))}-error`}
-                    className={styles.fieldError}
-                  >
+                  <p id={`${fid(f('type'))}-error`} className={base.fieldError}>
                     {typeError}
                   </p>
                 )}
@@ -643,7 +427,7 @@ export default function ExpiryRecord() {
 
         {asking && (
           <Question number={2} field="product" title="商品と表示する期限">
-            <div className={styles.stack}>
+            <div className={base.stack}>
               <TextField
                 field="productName"
                 label="商品名"
@@ -699,7 +483,7 @@ export default function ExpiryRecord() {
               onChange={(basis) => update({ basis })}
             />
             {draft.basis === 'similar' && (
-              <div className={styles.stack}>
+              <div className={base.stack}>
                 <TextField
                   field="similarName"
                   label="参考にした食品"
@@ -745,7 +529,7 @@ export default function ExpiryRecord() {
               newKey={newKey}
               problems={problems}
             />
-            <p className={styles.status} aria-live="polite">
+            <p className={base.status} aria-live="polite">
               {testedStatus}
             </p>
           </Question>
@@ -765,7 +549,7 @@ export default function ExpiryRecord() {
               value={draft.margin}
               onChange={(margin) => update({ margin })}
             />
-            <div className={styles.stack}>
+            <div className={base.stack}>
               {draft.margin === 'multiply' && (
                 <TextField
                   field="coefficient"
@@ -809,7 +593,7 @@ export default function ExpiryRecord() {
 
         {needsTests(draft) && draft.basis !== '' && (
           <Question field="record" number={6} title="記録票に書く情報">
-            <div className={styles.stack}>
+            <div className={base.stack}>
               <TextField
                 field="madeOn"
                 label="製造日（入れると期限の日を計算します）"
@@ -880,8 +664,8 @@ function RecordSheet({
         ? `${answers.subtract}${unit}を差し引く`
         : '安全係数は使わない'
   return (
-    <div className={styles.sheetWrap}>
-      <table className={styles.sheet}>
+    <div className={base.sheetWrap}>
+      <table className={base.sheet}>
         <caption>期限設定の根拠（記録票）</caption>
         <tbody>
           <tr>

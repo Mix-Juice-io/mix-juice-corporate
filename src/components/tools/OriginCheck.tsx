@@ -1,13 +1,5 @@
-import { Fragment, useEffect, useRef, useState, type ReactNode } from 'react'
-import {
-  CircleAlert,
-  CircleCheck,
-  CircleQuestionMark,
-  Plus,
-  Printer,
-  RotateCcw,
-  Trash2,
-} from 'lucide-react'
+import { Fragment, useEffect, useRef, useState } from 'react'
+import { Plus, Printer, RotateCcw, Trash2 } from 'lucide-react'
 import {
   asksBasis,
   asksOrderFlips,
@@ -33,24 +25,28 @@ import {
   type Variation,
   type YesNoUnknown,
 } from '../../lib/origin-check/rules'
-import { SOURCES, type SourceId } from '../../lib/origin-check/sources'
+import { SOURCES } from '../../lib/origin-check/sources'
 import { currentTargets, type Ingredient } from '../../lib/recipe/recipe'
 import { trackEvent } from '../../lib/analytics'
 import RecipeInput, { blankRow, KIND_LABELS } from './RecipeInput'
+import { Badge, type Tone } from './common/Badge'
+import { createFormParts, labelOf, type Option } from './common/FormParts'
+import { createSourceLinks } from './common/SourceLinks'
+import { todayInJapan } from './common/today'
 import { useSettled } from './useSettled'
-// The form and result share the nutrition check's look, so both tools read
-// as one set; OriginCheck.module.css holds only what this tool adds.
-import base from './NutritionCheck.module.css'
+// The form and result share the other tools' look (common/Tool.module.css),
+// so the tools read as one set; OriginCheck.module.css holds only what this
+// tool adds.
+import base from './common/Tool.module.css'
 import fields from './RecipeInput.module.css'
 import styles from './OriginCheck.module.css'
 
 const TOOL_ID = 'origin_labeling_check'
 
-interface Option<T extends string> {
-  value: T
-  label: string
-  description?: string
-}
+// Follow-ups get no extra margin: they sit in the spaced columns of the form
+// and of each target.
+const { fid, Question, Radios } = createFormParts('oc', { subMargin: false })
+const SourceLinks = createSourceLinks(SOURCES)
 
 const SCOPE_OPTIONS: Option<Scope>[] = [
   {
@@ -162,35 +158,12 @@ const FLIPS_OPTIONS: Option<'yes' | 'no'>[] = [
 
 const SIDE_LABELS = { domestic: '国内', foreign: '外国' } as const
 
-type Tone = 'positive' | 'attention' | 'neutral'
-
 const OUTCOME_BADGES: Record<Outcome, { label: string; tone: Tone }> = {
   label: { label: '表示が必要', tone: 'attention' },
   notRequired: { label: '表示は不要', tone: 'positive' },
   originCountry: { label: '原産国名を表示', tone: 'neutral' },
   business: { label: '情報の伝達が必要', tone: 'neutral' },
   specialRule: { label: '個別のルール', tone: 'neutral' },
-}
-
-const TONE_ICONS: Record<Tone, typeof CircleCheck> = {
-  positive: CircleCheck,
-  attention: CircleAlert,
-  neutral: CircleQuestionMark,
-}
-
-const fid = (field: string) => `oc-${field}`
-
-function todayInJapan(): string {
-  return new Intl.DateTimeFormat('ja-JP', {
-    timeZone: 'Asia/Tokyo',
-    year: 'numeric',
-    month: 'long',
-    day: 'numeric',
-  }).format(new Date())
-}
-
-function labelOf<T extends string>(options: Option<T>[], value: T): string {
-  return options.find((o) => o.value === value)?.label ?? value
 }
 
 function blankOrigin(key: string): OriginDraft {
@@ -222,130 +195,6 @@ function originHeading(target: Ingredient, t: TargetDraft): string {
     return `${t.freshName.trim() || 'さかのぼる生鮮原材料'}の産地`
   }
   return `${target.name}の産地`
-}
-
-function Badge({ label, tone }: { label: string; tone: Tone }) {
-  const Icon = TONE_ICONS[tone]
-  return (
-    <span className={base.badge} data-tone={tone}>
-      <Icon size={16} aria-hidden="true" />
-      {label}
-    </span>
-  )
-}
-
-function SourceLinks({ ids }: { ids: SourceId[] }) {
-  return (
-    <p className={base.sources}>
-      根拠：
-      {ids.map((id, i) => (
-        <span key={id}>
-          {i > 0 && '、'}
-          <a
-            href={SOURCES[id].url}
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-describedby="new-tab-note"
-          >
-            {SOURCES[id].title}
-          </a>
-        </span>
-      ))}
-    </p>
-  )
-}
-
-function Question({
-  field,
-  number,
-  title,
-  hint,
-  error,
-  children,
-}: {
-  field: string
-  number?: number
-  title: ReactNode
-  hint?: ReactNode
-  error?: string
-  children: ReactNode
-}) {
-  const hintId = `${fid(field)}-hint`
-  const errorId = `${fid(field)}-error`
-  const describedBy = [hint ? hintId : '', error ? errorId : '']
-    .filter(Boolean)
-    .join(' ')
-  // Numbered questions indent their hint under the title, past the number.
-  const numbered = number !== undefined
-  return (
-    <fieldset
-      id={fid(field)}
-      className={numbered ? base.question : `${base.question} ${styles.sub}`}
-      data-error={error ? true : undefined}
-      aria-describedby={describedBy || undefined}
-    >
-      <legend className={base.legend}>
-        {numbered && <span className={base.number}>{number}</span>}
-        <span>{title}</span>
-      </legend>
-      {hint && (
-        <div id={hintId} className={numbered ? base.hint : styles.subHint}>
-          {hint}
-        </div>
-      )}
-      {error && (
-        <p id={errorId} className={numbered ? base.errorText : styles.subError}>
-          {error}
-        </p>
-      )}
-      {children}
-    </fieldset>
-  )
-}
-
-function Radios<T extends string>({
-  field,
-  options,
-  value,
-  onChange,
-}: {
-  field: string
-  options: Option<T>[]
-  value: T | ''
-  onChange: (value: T) => void
-}) {
-  return (
-    <div className={base.choices}>
-      {options.map((option) => {
-        const id = `${fid(field)}-${option.value}`
-        const descId = option.description ? `${id}-desc` : undefined
-        return (
-          <label key={option.value} htmlFor={id} className={base.choice}>
-            <input
-              id={id}
-              type="radio"
-              name={fid(field)}
-              value={option.value}
-              checked={value === option.value}
-              onChange={() => onChange(option.value)}
-              aria-labelledby={`${id}-label`}
-              aria-describedby={descId}
-            />
-            <span className={base.choiceText}>
-              <span id={`${id}-label`} className={base.choiceLabel}>
-                {option.label}
-              </span>
-              {option.description && (
-                <span id={descId} className={base.choiceDesc}>
-                  {option.description}
-                </span>
-              )}
-            </span>
-          </label>
-        )
-      })}
-    </div>
-  )
 }
 
 function OriginRows({
@@ -557,7 +406,7 @@ function TargetQuestions({
               {errorOf('freshName') && (
                 <p
                   id={`${fid(field('freshName'))}-error`}
-                  className={styles.fieldError}
+                  className={base.fieldError}
                 >
                   {errorOf('freshName')}
                 </p>
@@ -966,7 +815,7 @@ function StatementList({ items }: { items: Statement[] }) {
 
 function OptionCard({ option }: { option: LabelOption }) {
   return (
-    <div className={`${base.finding} ${styles.option}`}>
+    <div className={base.finding}>
       <div className={base.findingHead}>
         <h4 className={base.findingTitle}>{option.title}</h4>
         {option.needsRecords && (

@@ -1,7 +1,7 @@
-/* Food label maker. Cards, questions, and choices come from
-   NutritionCheck.module.css, fields from RecipeInput.module.css, and labeled
-   fields and the sheet from ExpiryRecord.module.css; this file adds the
-   allergen boxes, the label table, and the copy blocks. */
+/* Food label maker. The shared look (cards, questions, labeled fields, the
+   sheet) comes from common/Tool.module.css and the fields from
+   RecipeInput.module.css; this file adds the allergen boxes, the label
+   table, and the copy blocks. */
 
 /* ---- Allergens ---- */
 
