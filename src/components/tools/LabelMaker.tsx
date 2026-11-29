@@ -352,7 +352,12 @@ export default function LabelMaker() {
             hint={
               <p>
                 国内で製造した加工食品は、重量1位の原材料の産地を書きます。生鮮食品なら「国産」「アメリカ」など、加工品なら「国内製造」などです。書き方が分からない場合は、
-                <a href="/tools/origin-labeling-check/">
+                <a
+                  href="/tools/origin-labeling-check/"
+                  target="_blank"
+                  rel="noopener"
+                  aria-describedby="new-tab-note"
+                >
                   原料原産地表示のチェック
                 </a>
                 で確認できます。
@@ -515,7 +520,12 @@ export default function LabelMaker() {
           hint={
             <p>
               値は計算しません。分析や計算で求めた値を入れてください。表示が必要かどうかは、
-              <a href="/tools/nutrition-labeling-check/">
+              <a
+                href="/tools/nutrition-labeling-check/"
+                target="_blank"
+                rel="noopener"
+                aria-describedby="new-tab-note"
+              >
                 栄養成分表示の要否チェック
               </a>
               で確認できます。

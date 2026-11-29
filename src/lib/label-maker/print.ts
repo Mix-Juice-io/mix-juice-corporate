@@ -112,6 +112,44 @@ export const SHEET_PRESETS: SheetPreset[] = [
       url: 'https://www.hisago.co.jp/products/op869n/',
     },
   },
+  // Taller labels, for labels with many ingredients that need more than
+  // 42.3mm at 8pt. Gaps are 0: the layout diagrams draw the labels touching.
+  {
+    id: 'a-one-f10a4-2',
+    name: 'エーワン 10面（2列×5段）86.4×50.8mm（フォーマット番号 F10A4-2、品番 31283 など）',
+    layout: {
+      paper: A4,
+      label: { width: 86.4, height: 50.8 },
+      columns: 2,
+      rows: 5,
+      top: 21.2,
+      left: 18.6,
+      gapX: 0,
+      gapY: 0,
+    },
+    source: {
+      title: 'エーワン 品番31283 の商品仕様とレイアウト図',
+      url: 'https://www.a-one.co.jp/product/search/detail.php?id=31283',
+    },
+  },
+  {
+    id: 'a-one-f8a4-5',
+    name: 'エーワン 8面（2列×4段）97×69mm（フォーマット番号 F8A4-5、品番 61208 など）',
+    layout: {
+      paper: A4,
+      label: { width: 97, height: 69 },
+      columns: 2,
+      rows: 4,
+      top: 10.5,
+      left: 8,
+      gapX: 0,
+      gapY: 0,
+    },
+    source: {
+      title: 'エーワン 品番61208 の商品仕様とレイアウト図',
+      url: 'https://www.a-one.co.jp/product/search/detail.php?id=61208',
+    },
+  },
 ]
 
 /** One label per page, for label printers (roll paper) and cut labels. */
