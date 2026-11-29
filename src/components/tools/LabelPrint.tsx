@@ -24,6 +24,7 @@ import {
   Radios,
   SourceLinks,
   TextField,
+  fid,
   type Option,
 } from './LabelMakerFields'
 import base from './NutritionCheck.module.css'
@@ -331,6 +332,43 @@ export default function LabelPrint({ label }: { label: Label }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [fitKey])
 
+  // Shrink the preview to the box on narrow screens, so the whole label shows
+  // instead of a cut-off right edge (#266). null: shown at its real size.
+  const previewRef = useRef<HTMLDivElement>(null)
+  const areaRef = useRef<HTMLDivElement>(null)
+  const [preview, setPreview] = useState<{
+    scale: number
+    width: number
+    height: number
+  } | null>(null)
+  const areaKey = JSON.stringify([layout?.label, inset])
+  useLayoutEffect(() => {
+    const box = previewRef.current
+    const area = areaRef.current
+    if (!box || !area) {
+      setPreview(null)
+      return
+    }
+    const update = () => {
+      const style = getComputedStyle(box)
+      const available =
+        box.clientWidth -
+        parseFloat(style.paddingLeft) -
+        parseFloat(style.paddingRight)
+      const width = area.offsetWidth
+      const height = area.offsetHeight
+      setPreview(
+        width > available && available > 0
+          ? { scale: available / width, width, height }
+          : null,
+      )
+    }
+    update()
+    const observer = new ResizeObserver(update)
+    observer.observe(box)
+    return () => observer.disconnect()
+  }, [areaKey])
+
   // Print only the label sheet: the page size comes from @page, and the rest
   // of the page is hidden while html[data-label-print] is set.
   useEffect(() => {
@@ -373,6 +411,13 @@ export default function LabelPrint({ label }: { label: Label }) {
   }
   const preset = SHEET_PRESETS.find((p) => p.id === s.presetId)
   const canPrint = layout !== null && point !== null
+  // Keep the preset's numbers as the starting point and open the fields.
+  const editDimensions = () => {
+    setS((prev) => ({ ...prev, presetId: CUSTOM }))
+    requestAnimationFrame(() =>
+      document.getElementById(fid('print-columns'))?.focus(),
+    )
+  }
   const fittingPresets = SHEET_PRESETS.filter((p) => fittingIds.includes(p.id))
 
   // The hint's buttons disappear once the label fits, so move focus to the
@@ -404,7 +449,7 @@ export default function LabelPrint({ label }: { label: Label }) {
 
   return (
     <div className={`${base.block} ${styles.print}`} data-print="hide">
-      <h3 className={base.blockTitle}>
+      <h3 id={fid('out-print-title')} className={base.blockTitle}>
         ラベル用紙・ラベルプリンターで印刷する
       </h3>
       <p className={base.smallLine}>
@@ -461,72 +506,90 @@ export default function LabelPrint({ label }: { label: Label }) {
               </p>
             )}
           </div>
-          <div className={styles.grid}>
-            <TextField
-              field="print-columns"
-              label="列の数"
-              value={s.grid.columns}
-              onChange={(v) => setGrid('columns', v)}
-              inputMode="decimal"
-              error={errors.columns}
-            />
-            <TextField
-              field="print-rows"
-              label="段の数"
-              value={s.grid.rows}
-              onChange={(v) => setGrid('rows', v)}
-              inputMode="decimal"
-              error={errors.rows}
-            />
-            <TextField
-              field="print-width"
-              label="ラベルの幅（mm）"
-              value={s.grid.width}
-              onChange={(v) => setGrid('width', v)}
-              inputMode="decimal"
-              error={errors.width}
-            />
-            <TextField
-              field="print-height"
-              label="ラベルの高さ（mm）"
-              value={s.grid.height}
-              onChange={(v) => setGrid('height', v)}
-              inputMode="decimal"
-              error={errors.height}
-            />
-            <TextField
-              field="print-top"
-              label="上の余白（mm）"
-              value={s.grid.top}
-              onChange={(v) => setGrid('top', v)}
-              inputMode="decimal"
-              error={errors.top}
-            />
-            <TextField
-              field="print-left"
-              label="左の余白（mm）"
-              value={s.grid.left}
-              onChange={(v) => setGrid('left', v)}
-              inputMode="decimal"
-              error={errors.left}
-            />
-            <TextField
-              field="print-gap-x"
-              label="列の間隔（mm）"
-              value={s.grid.gapX}
-              onChange={(v) => setGrid('gapX', v)}
-              inputMode="decimal"
-              error={errors.gapX}
-            />
-            <TextField
-              field="print-gap-y"
-              label="段の間隔（mm）"
-              value={s.grid.gapY}
-              onChange={(v) => setGrid('gapY', v)}
-              inputMode="decimal"
-              error={errors.gapY}
-            />
-          </div>
+          {/* A preset's numbers are shown as one line; the ten fields open
+              only for "寸法を入力する" (#266). */}
+          {preset ? (
+            <p className={styles.presetSummary}>
+              {preset.layout.columns}列×{preset.layout.rows}段、ラベルの大きさ{' '}
+              {preset.layout.label.width}×{preset.layout.label.height}
+              mm、上の余白 {preset.layout.top}mm・左の余白 {preset.layout.left}
+              mm、間隔 横{preset.layout.gapX}mm・縦{preset.layout.gapY}mm{' '}
+              <button
+                type="button"
+                className={styles.linkButton}
+                onClick={editDimensions}
+              >
+                寸法を変える
+              </button>
+            </p>
+          ) : (
+            <div className={styles.grid}>
+              <TextField
+                field="print-columns"
+                label="列の数"
+                value={s.grid.columns}
+                onChange={(v) => setGrid('columns', v)}
+                inputMode="decimal"
+                error={errors.columns}
+              />
+              <TextField
+                field="print-rows"
+                label="段の数"
+                value={s.grid.rows}
+                onChange={(v) => setGrid('rows', v)}
+                inputMode="decimal"
+                error={errors.rows}
+              />
+              <TextField
+                field="print-width"
+                label="ラベルの幅（mm）"
+                value={s.grid.width}
+                onChange={(v) => setGrid('width', v)}
+                inputMode="decimal"
+                error={errors.width}
+              />
+              <TextField
+                field="print-height"
+                label="ラベルの高さ（mm）"
+                value={s.grid.height}
+                onChange={(v) => setGrid('height', v)}
+                inputMode="decimal"
+                error={errors.height}
+              />
+              <TextField
+                field="print-top"
+                label="上の余白（mm）"
+                value={s.grid.top}
+                onChange={(v) => setGrid('top', v)}
+                inputMode="decimal"
+                error={errors.top}
+              />
+              <TextField
+                field="print-left"
+                label="左の余白（mm）"
+                value={s.grid.left}
+                onChange={(v) => setGrid('left', v)}
+                inputMode="decimal"
+                error={errors.left}
+              />
+              <TextField
+                field="print-gap-x"
+                label="列の間隔（mm）"
+                value={s.grid.gapX}
+                onChange={(v) => setGrid('gapX', v)}
+                inputMode="decimal"
+                error={errors.gapX}
+              />
+              <TextField
+                field="print-gap-y"
+                label="段の間隔（mm）"
+                value={s.grid.gapY}
+                onChange={(v) => setGrid('gapY', v)}
+                inputMode="decimal"
+                error={errors.gapY}
+              />
+            </div>
+          )}
         </Question>
       ) : (
         <Question
@@ -614,7 +677,9 @@ export default function LabelPrint({ label }: { label: Label }) {
       )}
 
       <div className={styles.previewBlock}>
-        <p className={styles.previewTitle}>ラベル1枚の見本（印刷する大きさ）</p>
+        <p className={styles.previewTitle}>
+          ラベル1枚の見本{preview ? '（縮小）' : '（印刷する大きさ）'}
+        </p>
         {problems.length > 0 && (
           <ul className={styles.problems}>
             {problems.map((p) => (
@@ -624,29 +689,57 @@ export default function LabelPrint({ label }: { label: Label }) {
         )}
         {layout && frame && inset !== null ? (
           <>
-            <div className={styles.previewScroll}>
+            <div ref={previewRef} className={styles.previewScroll}>
+              {/* Scaled with a transform, which leaves the layout sizes the
+                  fit is measured with unchanged; the wrapper takes the
+                  scaled size so nothing overflows. */}
               <div
-                className={styles.labelArea}
-                style={{
-                  width: `${layout.label.width}mm`,
-                  height: `${layout.label.height}mm`,
-                  padding: `${inset}mm`,
-                }}
+                style={
+                  preview
+                    ? {
+                        width: `${preview.width * preview.scale}px`,
+                        height: `${preview.height * preview.scale}px`,
+                        margin: '0 auto',
+                      }
+                    : undefined
+                }
               >
                 <div
-                  ref={frameRef}
-                  className={styles.frame}
+                  ref={areaRef}
+                  className={styles.labelArea}
                   style={{
-                    width: `${frame.width}mm`,
-                    height: `${frame.height}mm`,
+                    width: `${layout.label.width}mm`,
+                    height: `${layout.label.height}mm`,
+                    padding: `${inset}mm`,
+                    ...(preview && {
+                      transform: `scale(${preview.scale})`,
+                      transformOrigin: 'top left',
+                    }),
                   }}
                 >
-                  <div ref={innerRef}>
-                    <LabelContent label={label} withNutrition={withNutrition} />
+                  <div
+                    ref={frameRef}
+                    className={styles.frame}
+                    style={{
+                      width: `${frame.width}mm`,
+                      height: `${frame.height}mm`,
+                    }}
+                  >
+                    <div ref={innerRef}>
+                      <LabelContent
+                        label={label}
+                        withNutrition={withNutrition}
+                      />
+                    </div>
                   </div>
                 </div>
               </div>
             </div>
+            {preview && (
+              <p className={styles.previewNote}>
+                画面の幅に合わせて縮小して表示しています。実際の大きさは、印刷して確かめてください。
+              </p>
+            )}
             <p
               ref={fitRef}
               tabIndex={-1}

@@ -771,15 +771,31 @@ function Result({
         作成日：{date}
         。入力した内容を、表示の形に並べたものです。原材料名・添加物の書き方や値が正しいかどうかは判断しません。表示の責任は、表示する事業者にあります。
       </p>
+      {/* The result is long on a phone; these jump to its three parts (#266). */}
+      <nav
+        className={styles.jump}
+        aria-label="作成した表示の中の移動"
+        data-print="hide"
+      >
+        <a href={`#${fid('out-label-title')}`}>容器包装に貼る表示</a>
+        <a href={`#${fid('out-print-title')}`}>印刷する</a>
+        <a href={`#${fid('out-shop-title')}`}>
+          ネットショップ用のテキスト・HTML
+        </a>
+      </nav>
 
       <div className={base.block}>
-        <h3 className={base.blockTitle}>容器包装に貼る表示</h3>
+        <h3 id={fid('out-label-title')} className={base.blockTitle}>
+          容器包装に貼る表示
+        </h3>
         <LabelSheet label={result.label} />
         <LabelPrint label={result.label} />
       </div>
 
       <div className={base.block} data-print="hide">
-        <h3 className={base.blockTitle}>ネットショップの商品ページに載せる</h3>
+        <h3 id={fid('out-shop-title')} className={base.blockTitle}>
+          ネットショップの商品ページに載せる
+        </h3>
         <p className={base.smallLine}>
           商品説明にそのまま貼れます。HTMLは、Shopifyなら商品説明の編集欄をHTMLの表示（「&lt;/&gt;」のボタン）に切り替えてから貼ってください。期限は「商品ページに書く期限の目安」を入れた場合はそれを使い、アレルゲンを独立した行にしています。
         </p>

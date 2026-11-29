@@ -215,3 +215,18 @@
     position: absolute;
   }
 }
+
+/* A sheet preset's numbers in one line, with a button to edit them. */
+.presetSummary {
+  margin-top: 10px;
+  font-size: 0.9rem;
+  line-height: 1.7;
+  color: var(--color-text);
+}
+
+.previewNote {
+  margin-top: 6px;
+  font-size: 0.85rem;
+  line-height: 1.6;
+  color: var(--color-text-light);
+}

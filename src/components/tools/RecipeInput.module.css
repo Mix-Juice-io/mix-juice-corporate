@@ -126,7 +126,9 @@
   border: 0;
 }
 
-/* Phones: the name takes the first line, the rest share the second. */
+/* Phones: the name takes the first line, the rest share the second. The
+   column header no longer lines up, so the weight and kind fields get their
+   own small visible labels (#266); "n行目の" stays for screen readers. */
 @media (max-width: 560px) {
   .header {
     display: none;
@@ -134,11 +136,66 @@
 
   .row {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr) 44px;
+    grid-template-areas:
+      'name name name'
+      'weightLabel kindLabel .'
+      'weight kind remove';
+    row-gap: 4px;
     padding-bottom: 10px;
     border-bottom: 1px solid rgba(109, 103, 95, 0.16);
   }
 
   .name {
-    grid-column: 1 / -1;
+    grid-area: name;
+    margin-bottom: 4px;
+  }
+
+  .weight {
+    grid-area: weight;
+  }
+
+  .kind {
+    grid-area: kind;
+    /* A little more room for the option text at 320px. */
+    padding-right: 4px;
+    padding-left: 8px;
+  }
+
+  .remove {
+    grid-area: remove;
+  }
+
+  .rowLabel {
+    position: static;
+    width: auto;
+    height: auto;
+    margin: 0;
+    overflow: visible;
+    clip: auto;
+    white-space: normal;
+    font-size: 0.78rem;
+    font-weight: 700;
+    line-height: 1.4;
+    color: var(--color-text-light);
+  }
+
+  .weightLabel {
+    grid-area: weightLabel;
+  }
+
+  .kindLabel {
+    grid-area: kindLabel;
+  }
+
+  .rowNumber {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
   }
 }
