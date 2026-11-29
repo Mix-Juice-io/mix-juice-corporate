@@ -99,10 +99,11 @@ export default function RecipeInput({
                 onChange={(e) => patch(row.key, { name: e.target.value })}
               />
               <label
-                className={styles.srOnly}
+                className={`${styles.srOnly} ${styles.rowLabel} ${styles.weightLabel}`}
                 htmlFor={fieldId(row.key, 'weight')}
               >
-                {n}行目の重量
+                <span className={styles.rowNumber}>{n}行目の</span>
+                重量
               </label>
               <input
                 id={fieldId(row.key, 'weight')}
@@ -116,10 +117,11 @@ export default function RecipeInput({
                 onChange={(e) => patch(row.key, { weight: e.target.value })}
               />
               <label
-                className={styles.srOnly}
+                className={`${styles.srOnly} ${styles.rowLabel} ${styles.kindLabel}`}
                 htmlFor={fieldId(row.key, 'kind')}
               >
-                {n}行目の種類
+                <span className={styles.rowNumber}>{n}行目の</span>
+                種類
               </label>
               <select
                 id={fieldId(row.key, 'kind')}
@@ -132,7 +134,7 @@ export default function RecipeInput({
                   })
                 }
               >
-                <option value="">種類を選ぶ</option>
+                <option value="">未選択</option>
                 {KINDS.map((kind) => (
                   <option key={kind} value={kind}>
                     {KIND_LABELS[kind]}
