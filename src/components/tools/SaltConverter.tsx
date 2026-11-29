@@ -155,6 +155,19 @@ export default function SaltConverter() {
                 0以上の数を、半角または全角の数字で入れてください（例：236、0.6）。
               </p>
             )}
+            {/* On a phone the result card is below the fold (and under the
+                keyboard), so the answer is repeated right under the input.
+                Not a live region: the hidden one below already announces it. */}
+            {result && (
+              <p className={styles.quick}>
+                {direction === 'sodiumToSalt'
+                  ? `＝ 食塩相当量 ${result.saltLabel}g（表示する値）`
+                  : `＝ ナトリウム ${number(result.sodiumMg, 1)}mg`}
+                <a href="#salt-result-title" className={styles.quickLink}>
+                  くわしい結果
+                </a>
+              </p>
+            )}
           </div>
 
           <div className={base.question}>

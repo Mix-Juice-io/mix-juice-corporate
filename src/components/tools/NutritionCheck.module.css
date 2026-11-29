@@ -408,6 +408,12 @@
     font-size: 1.3rem;
   }
 
+  /* The English eyebrow above each card title is decoration; on phones the
+     room is better spent on the form (#266). */
+  .eyebrow {
+    display: none;
+  }
+
   .hint,
   .errorText {
     margin-left: 0;
