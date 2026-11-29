@@ -27,6 +27,33 @@
   --font-en: 'Roboto', sans-serif;
   --font-jp: 'Noto Sans JP', sans-serif;
   --font-base: var(--font-jp);
+
+  /* Fixed header (src/components/Header.astro); pages pad their top by it. */
+  --header-height: 72px;
+
+  /* Cards on the page background (legal pages, tools, product boxes). */
+  --surface-card: rgba(255, 255, 255, 0.64);
+  --shadow-card: 0 18px 40px rgba(24, 33, 51, 0.06);
+
+  /* Form fields and errors. --color-error passes WCAG AA as text on white;
+     --color-error-strong is for text on the pale red error box. */
+  --color-error: #b42318;
+  --color-error-strong: #8c1d18;
+  --color-field-border: #8a8f98;
+
+  /* Focus: the outline on links and buttons, and the soft ring (outline or
+     box-shadow color) on text fields. */
+  --focus-ring: 2px solid var(--color-accent-text);
+  --color-focus-soft: rgba(173, 62, 11, 0.35);
+  --color-error-focus-soft: rgba(180, 35, 24, 0.35);
+
+  /* Corner radii in use. Other values stay literal where only one place
+     uses them. */
+  --radius-sm: 10px;
+  --radius-md: 12px;
+  --radius-lg: 14px;
+  --radius-xl: 24px;
+  --radius-pill: 999px;
 }
 
 * {
@@ -37,8 +64,8 @@
 
 html {
   scroll-behavior: smooth;
-  /* Keep anchor targets and focused elements clear of the 72px fixed header. */
-  scroll-padding-top: 88px;
+  /* Keep anchor targets and focused elements clear of the fixed header. */
+  scroll-padding-top: calc(var(--header-height) + 16px);
 }
 
 body {
@@ -119,7 +146,7 @@ img {
   backdrop-filter: blur(12px);
   border: 1px solid var(--glass-border);
   box-shadow: var(--glass-shadow);
-  border-radius: 24px;
+  border-radius: var(--radius-xl);
 }
 
 /* Buttons */
@@ -194,7 +221,7 @@ img {
 
 .skip-link:focus {
   transform: none;
-  outline: 2px solid var(--color-accent-text);
+  outline: var(--focus-ring);
   outline-offset: 2px;
 }
 

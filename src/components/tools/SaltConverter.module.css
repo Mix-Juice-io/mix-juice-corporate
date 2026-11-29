@@ -58,7 +58,7 @@
 .values > div {
   padding: 16px 18px;
   border: 1px solid #d9dce1;
-  border-radius: 14px;
+  border-radius: var(--radius-lg);
   background: var(--color-white);
 }
 

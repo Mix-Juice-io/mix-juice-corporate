@@ -54,15 +54,6 @@
   transform: none;
 }
 
-@keyframes blobFloat {
-  0% {
-    transform: translate(0, 0) scale(1);
-  }
-  100% {
-    transform: translate(30px, -20px) scale(1.05);
-  }
-}
-
 .heroInner {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -647,7 +638,7 @@
   bottom: 0.08em;
   height: 0.55em;
   background: rgba(255, 179, 138, 0.32);
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   z-index: -1;
 }
 
@@ -707,9 +698,9 @@
 
 .serviceCategory {
   padding: 34px 30px 30px;
-  background: rgba(255, 255, 255, 0.64);
+  background: var(--surface-card);
   border: 1px solid rgba(255, 255, 255, 0.7);
-  box-shadow: 0 18px 40px rgba(24, 33, 51, 0.06);
+  box-shadow: var(--shadow-card);
 }
 
 .serviceCategory + .serviceCategory {
@@ -777,7 +768,7 @@
 .productIcon {
   width: 52px;
   height: 52px;
-  border-radius: 14px;
+  border-radius: var(--radius-lg);
   background: rgba(255, 179, 138, 0.12);
   display: flex;
   align-items: center;

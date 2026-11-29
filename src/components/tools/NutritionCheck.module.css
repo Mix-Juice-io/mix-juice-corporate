@@ -12,10 +12,10 @@
 
 .card {
   padding: 40px;
-  background: rgba(255, 255, 255, 0.64);
+  background: var(--surface-card);
   border: 1px solid rgba(255, 255, 255, 0.7);
-  box-shadow: 0 18px 40px rgba(24, 33, 51, 0.06);
-  border-radius: 24px;
+  box-shadow: var(--shadow-card);
+  border-radius: var(--radius-xl);
   -webkit-backdrop-filter: blur(12px);
   backdrop-filter: blur(12px);
 }
@@ -65,7 +65,7 @@
 
 .question[data-error] {
   padding-left: 14px;
-  border-left: 4px solid #b42318;
+  border-left: 4px solid var(--color-error);
 }
 
 .legend {
@@ -115,7 +115,7 @@
   margin: 0 0 10px 38px;
   font-size: 0.88rem;
   font-weight: 700;
-  color: #b42318;
+  color: var(--color-error);
 }
 
 .choices {
@@ -131,8 +131,8 @@
   min-height: 48px;
   padding: 12px 16px;
   /* 3:1 against white so the option boundary is visible (WCAG 1.4.11). */
-  border: 1px solid #8a8f98;
-  border-radius: 12px;
+  border: 1px solid var(--color-field-border);
+  border-radius: var(--radius-md);
   background: var(--color-white);
   cursor: pointer;
   transition:
@@ -153,7 +153,7 @@
 
 .choice:has(input:focus-visible) {
   border-color: var(--color-accent-text);
-  box-shadow: 0 0 0 3px rgba(173, 62, 11, 0.35);
+  box-shadow: 0 0 0 3px var(--color-focus-soft);
 }
 
 .choice input {
@@ -186,20 +186,20 @@
 
 .errorSummary {
   padding: 16px 20px;
-  border: 2px solid #b42318;
-  border-radius: 12px;
+  border: 2px solid var(--color-error);
+  border-radius: var(--radius-md);
   background: var(--color-white);
 }
 
 .errorSummary:focus {
-  outline: 3px solid rgba(180, 35, 24, 0.35);
+  outline: 3px solid var(--color-error-focus-soft);
   outline-offset: 2px;
 }
 
 .errorSummaryTitle {
   margin-bottom: 8px;
   font-weight: 700;
-  color: #b42318;
+  color: var(--color-error);
 }
 
 .errorSummary ul {
@@ -208,7 +208,7 @@
 }
 
 .errorSummary a {
-  color: #b42318;
+  color: var(--color-error);
   text-decoration: underline;
 }
 
@@ -232,7 +232,7 @@
   margin: 4px 0 12px;
   padding: 12px 16px;
   border: 1px solid var(--color-primary);
-  border-radius: 12px;
+  border-radius: var(--radius-md);
   background: #fff6f1;
   font-size: 0.9rem;
   font-weight: 600;
@@ -295,7 +295,7 @@
   align-items: center;
   gap: 6px;
   padding: 4px 12px;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   font-size: 0.85rem;
   font-weight: 700;
   line-height: 1.5;
@@ -351,7 +351,7 @@
 .tip {
   margin-top: 12px;
   padding: 16px 20px;
-  border-radius: 14px;
+  border-radius: var(--radius-lg);
   background: var(--color-bg-alt);
   font-size: 0.9rem;
   line-height: 1.8;
