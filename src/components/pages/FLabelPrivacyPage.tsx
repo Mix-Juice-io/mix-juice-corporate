@@ -183,35 +183,46 @@ export default function FLabelPrivacyPage() {
                 当方は、法令に基づく場合またはマーチャントの明示的同意がある場合を除き、取得した情報を第三者に提供しません。
                 ただし、本アプリの提供に不可欠な以下の事業者に対し、業務遂行に必要な範囲でデータの取り扱いを委託します。
               </p>
-              <div className={styles.tableWrap}>
+              <div
+                className={styles.tableWrap}
+                role="region"
+                aria-label="表：4. 第三者提供・委託先"
+                tabIndex={0}
+              >
                 <table className={styles.table}>
                   <thead>
                     <tr>
-                      <th>委託先</th>
-                      <th>委託内容</th>
-                      <th>所在国</th>
+                      <th scope="col">委託先</th>
+                      <th scope="col">委託内容</th>
+                      <th scope="col">所在国</th>
                     </tr>
                   </thead>
                   <tbody>
                     <tr>
-                      <td>Shopify Inc.</td>
-                      <td>
+                      <th scope="row">Shopify Inc.</th>
+                      <td data-label="委託内容">
                         Shopifyプラットフォーム、Admin API、Billing
                         API、OAuth認証、Webhook配信
                       </td>
-                      <td>カナダ／米国</td>
+                      <td data-label="所在国">カナダ／米国</td>
                     </tr>
                     <tr>
-                      <td>Railway Corporation</td>
-                      <td>
+                      <th scope="row">Railway Corporation</th>
+                      <td data-label="委託内容">
                         アプリケーションホスティング、PostgreSQLデータベース運用
                       </td>
-                      <td>米国（データの保存場所はシンガポール）</td>
+                      <td data-label="所在国">
+                        米国（データの保存場所はシンガポール）
+                      </td>
                     </tr>
                     <tr>
-                      <td>Functional Software, Inc.（Sentry）</td>
-                      <td>エラーの記録と通知（2.4のエラーログ）</td>
-                      <td>米国（データの保存場所も米国）</td>
+                      <th scope="row">Functional Software, Inc.（Sentry）</th>
+                      <td data-label="委託内容">
+                        エラーの記録と通知（2.4のエラーログ）
+                      </td>
+                      <td data-label="所在国">
+                        米国（データの保存場所も米国）
+                      </td>
                     </tr>
                   </tbody>
                 </table>

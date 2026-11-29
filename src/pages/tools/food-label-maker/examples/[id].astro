@@ -108,7 +108,12 @@ const breadcrumbJsonLd = {
           <p>
             1回に作る量の重さ（g）です。原材料名は、ツールに入れた名前のままです。
           </p>
-          <div class="art-table-wrap">
+          <div
+            class="art-table-wrap"
+            role="region"
+            aria-label="表：この例の配合"
+            tabindex="0"
+          >
             <table class="recipe-example">
               <thead>
                 <tr>
@@ -133,7 +138,12 @@ const breadcrumbJsonLd = {
           <p>
             上の配合を食品表示ラベルの作成に入れて作った一括表示です。原材料と添加物は重量の多い順に並び、アレルゲンは原材料名の最後にまとまります。
           </p>
-          <div class="art-table-wrap">
+          <div
+            class="art-table-wrap"
+            role="region"
+            aria-label="表：一括表示"
+            tabindex="0"
+          >
             <table class="label-example">
               <tbody>
                 {label.rows.map((r) => (
