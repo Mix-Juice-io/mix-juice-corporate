@@ -47,6 +47,7 @@ export default function AboutPage() {
                     className={styles.link}
                     target="_blank"
                     rel="noopener noreferrer"
+                    aria-describedby="new-tab-note"
                   >
                     X（@Mix_Juice_io）
                   </a>

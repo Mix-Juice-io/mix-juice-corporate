@@ -148,15 +148,51 @@
   border-top: 1px solid rgba(109, 103, 95, 0.16);
 }
 
+/* Always underlined: the orange is too close to the body text in lightness
+   (about 1.06:1) to mark a link by color alone (WCAG 1.4.1). */
 .link {
   font-size: 0.9rem;
   font-weight: 600;
   color: var(--color-accent-text);
+  text-decoration: underline;
+  text-underline-offset: 4px;
 }
 
 .link:hover {
-  text-decoration: underline;
-  text-underline-offset: 4px;
+  text-decoration-thickness: 2px;
+}
+
+/* Table of contents at the top of a long policy (h2 sections). */
+.toc {
+  margin: 0 0 28px;
+  padding: 18px 22px;
+  background: var(--color-bg-alt);
+  border-radius: 14px;
+}
+
+.tocTitle {
+  margin: 0 0 8px;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--color-text);
+}
+
+/* The headings carry their own numbers, so the list shows none. */
+.tocList {
+  margin: 0;
+  list-style: none;
+  font-size: 0.92rem;
+  line-height: 1.7;
+  color: var(--color-text-light);
+}
+
+.tocList li {
+  margin: 4px 0;
+}
+
+.tocList .link {
+  font-size: inherit;
+  font-weight: 400;
 }
 
 @media (max-width: 768px) {
